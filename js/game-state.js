@@ -2,6 +2,9 @@
  * game-state.js
  * دۆخی یاری: دەستپێک، یاساکانی هەر شێوازێک، پلە و کۆتایی.
  */
+import { is3D, setupWorld } from './renderer-3d.js';
+import { DS, KV, makePath } from './track-path.js';
+import { initBody, saveWear, surface, wearOf, wearSum } from './vehicle-controller.js';
 import { AINAMES } from './ai-opponents.js';
 import { sfx } from './audio.js';
 import { CARS, carOf, lookOf, stats, upOf } from './cars.js';
@@ -37,7 +40,7 @@ const seg = (d) => {
   const s = G.T.segs;
   return s[mod(Math.floor(d / SEG), G.T.N)];
 };
-const hw = () => CAR_W / 2 / G.T.RW; // نیوەپانی ئۆتۆمۆبیل بە یەکەی ڕێگا
+const hw = () => (G.P ? 0.98 / G.P.hw : CAR_W / 2 / G.T.RW); // نیوەپانی ئۆتۆمۆبیل بە یەکەی ڕێگا
 function newCar(o) {
   return {
     d: 0,
@@ -118,6 +121,7 @@ function startRace(cfg) {
     G.finish = Infinity;
     G.round = 1;
   }
+  enter3D();
   G.cars = [];
   G.hum = [];
   const people = two ? [player(0), player(1)] : [player(0)];
@@ -139,6 +143,7 @@ function startRace(cfg) {
         name: names[i % names.length],
         av: i + 1,
         type: c.type,
+        kind: c,
         look: { col, rim: i % 4, tyre: 0, sp: i % 4, light: i % 4, style: i % 4 },
         st: { ...ref, acc: ref.acc * 0.97, max: ref.max * (lv[1] + i * 0.022) },
         ai: { lane: ((i % 3) - 1) * 0.5, react: lv[2], mist: lv[3], mT: 0, tx: 0, ph: i * 1.7, nT: 4 + i * 2 },
@@ -159,13 +164,24 @@ function startRace(cfg) {
     });
   G.cars = grid;
   G.views = G.hum.map((c, i) => newView(c, i));
+  if (G.P) {
+    for (const c of G.hum) {
+      const p = D.players.find((q) => q.id === c.pid);
+      if (p && S.dmg && !S.kids) {
+        c.wear = wearOf(p, c.kind.id);
+        c.dmg = wearSum(c.wear);
+      }
+      initBody(c);
+    }
+    setupWorld();
+  }
   G.clock = 0;
   G.count = 3.99;
   G.st = 'count';
   G.over = 0;
   G.endT = 0;
   G.ck = 0;
-  G.left = m === 'drift' ? 75 : m === 'speed' ? 24 : null;
+  G.left = m === 'drift' ? 75 : m === 'speed' ? (G.P ? 32 : 24) : null;
   G.energy = 100;
   G.hum.forEach((c) => {
     c.ck = 0;
@@ -181,16 +197,24 @@ function startRace(cfg) {
   sfx('count');
 }
 const newView = (car, i) => ({ car, i, shake: 0, sky: 0, parts: [], cam: S.cam, cx: null, rect: [0, 0, 1, 1] });
-function demo() {
-  const t = trackOf(D.track);
+/** ئەگەر 3D چالاک بێت، شێوەی ڕاستەقینەی ڕێگا دروست دەکات؛ ئەگینا G.P = null (دیمەنی 2D) */
+function enter3D() {
+  G.P = is3D() ? makePath(G.T) : null;
+  if (G.P) surface();
+}
+function demo(track) {
+  const t = track || trackOf(D.track);
   G.cfg = null;
   G.mode = 'demo';
   G.T = buildTrack(t);
   setWorld({});
+  G.finish = Infinity;
+  enter3D();
   const p = player(0),
     c = carOf(p.car),
     k = newCar({
       type: c.type,
+      kind: c,
       look: lookOf(p),
       st: stats(c),
       ai: { lane: 0, react: 0.08, mist: 0, mT: 0, tx: 0, ph: 0, nT: 99 },
@@ -201,6 +225,7 @@ function demo() {
   G.cars = [k];
   G.hum = [];
   G.views = [newView(k, 0)];
+  if (G.P) setupWorld();
   G.st = 'menu';
   G.clock = 0;
   G.finish = Infinity;
@@ -229,7 +254,10 @@ function rules(dt) {
     const q = Math.floor(h.d / (G.T.L / 4));
     if (q > h.ck) {
       h.ck = q;
-      const add = Math.max(2.5, G.T.L / 4 / (h.st.max * 0.85) - q * 0.25);
+      const add = Math.max(
+        2.5,
+        (G.P ? G.P.lapTime(h.st.max * KV * 0.9) / 4 + 1.5 : G.T.L / 4 / (h.st.max * 0.85)) - q * (G.P ? 0.7 : 0.25),
+      );
       G.left += add;
       h.pts += 50;
       toast(`خاڵی پشکنین! +${ku(add.toFixed(1))} چرکە`, 1400);
@@ -277,8 +305,10 @@ function rules(dt) {
 }
 function finish() {
   G.st = 'over';
+  if (G.P) saveWear();
   for (const c of G.cars)
-    if (!c.done && !c.out && isFinite(G.finish)) c.est = G.t + Math.max(0.3, (G.finish - c.d) / Math.max(4000, c.st.max * 0.85));
+    if (!c.done && !c.out && isFinite(G.finish))
+      c.est = G.t + Math.max(0.3, (G.finish - c.d) / Math.max(4000, c.st.max * 0.8 * (G.P ? DS * 0.8 : 1)));
   const p = place(G.hum[0]),
     good = ['trial', 'speed', 'drift', 'surv'].includes(G.mode) || p <= 3;
   sfx(good ? 'win' : 'lose');

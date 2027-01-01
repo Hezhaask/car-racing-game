@@ -2,6 +2,9 @@
  * physics.js
  * فیزیا: تاودان، بریک، سوکان، خلیسکان، بازدان، پێکدادان و هەڵگرتنەوەی شتەکان.
  */
+import { DS } from './track-path.js';
+import { impactFx } from './renderer-3d.js';
+import { collide3, damage, driveBody, options, slow } from './vehicle-controller.js';
 import { aiDrive } from './ai-opponents.js';
 import { sfx } from './audio.js';
 import { control } from './controls.js';
@@ -37,25 +40,54 @@ function update(dt) {
     for (const c of G.hum) {
       const k = control(c.hum);
       c.s += (k.steer - c.s) * Math.min(1, dt * 12);
+      if (c.ph) driveBody(c, k, dt, false);
     }
     return;
   }
   if (G.st === 'race') G.t += dt;
   for (const c of G.cars) {
-    c.ai || (c.done && G.cfg) ? aiDrive(c, dt) : drive(c, control(c.hum), dt);
+    if (c.ai || (c.done && G.cfg)) {
+      c.ph = null; // دوای کۆتایی، ئۆتۆمۆبیلەکە خۆی بەردەوام دەبێت
+      aiDrive(c, dt);
+    } else (c.ph ? drive3 : drive)(c, control(c.hum), dt);
   }
-  collide(dt);
+  if (G.P) collide3();
+  else collide(dt);
   for (const c of G.cars) advance(c, dt);
   for (const v of G.views) {
     const c = v.car,
       s = seg(c.d);
     v.sky += ((s.c * c.v) / 11000) * dt * 46;
     v.shake = Math.max(0, v.shake - dt * 2);
-    effects(v, dt);
+    if (!G.P) effects(v, dt);
   }
   if (G.cfg) {
     if (G.st === 'race') rules(dt);
     record(dt);
+  }
+}
+/** لێخوڕین لە جیهانی 3D: یاسای نایترۆ، خێراکەر و خلیسکان، پاشان فیزیای ڕاستەقینە */
+function drive3(c, k, dt) {
+  const ok = G.st === 'race' && !c.done && !c.out,
+    auto = G.mode === 'drift' && (S.kids || mode !== 'keys') && Math.abs(c.s) > 0.8;
+  c.s += ((ok ? k.steer : 0) - c.s) * Math.min(1, dt * (k.analog ? 14 : 6.5));
+  c.brakeOn = ok && k.brake > 0.1;
+  const use = ok && k.nitro && c.nitro > 0.02 && !c.ph.air;
+  if (use && !c.nOn) sfx('nitro');
+  c.nOn = use ? 1 : 0;
+  if (use) c.nitro = Math.max(0, c.nitro - dt * 0.24);
+  c.boost = Math.max(0, c.boost - dt);
+  c.oil = Math.max(0, c.oil - dt);
+  c.shield = Math.max(0, c.shield - dt);
+  c.hitT -= dt;
+  if (auto && !k.drift) k.drift = true;
+  const mu = options.mu;
+  if (c.oil > 0) options.mu *= 0.4;
+  driveBody(c, k, dt, ok);
+  options.mu = mu;
+  if (Math.abs(c.dr) > 0.3 && Math.abs(c.x) < 1.1) {
+    c.drift += (c.v / c.st.max) * Math.abs(c.dr) * dt * 62;
+    c.nitro = Math.min(1, c.nitro + dt * 0.11);
   }
 }
 function move(c, steer, dt, assist) {
@@ -154,7 +186,8 @@ function hurt(c, n, why) {
   if (c.hitT > 0) return true;
   c.hitT = 0.45;
   c.hits++;
-  c.dmg = clamp(c.dmg + n, 0, 100);
+  if (c.ph) damage(c, 'f', n);
+  else c.dmg = clamp(c.dmg + n, 0, 100);
   if (G.mode === 'surv' && c.hum === 0) G.energy -= n * 0.9;
   if (c.hum >= 0) {
     shake(c, 1);
@@ -195,7 +228,7 @@ function collide(dt) {
     }
 }
 function advance(c, dt) {
-  const z1 = c.d + c.v * dt,
+  const z1 = c.ph ? c.dNext : c.d + c.v * dt * (G.P ? DS : 1),
     k0 = Math.floor(c.d / SEG),
     k1 = Math.floor(z1 / SEG),
     T = G.T,
@@ -217,7 +250,7 @@ function advance(c, dt) {
           buzz(40, c.hum);
         }
       }
-      if (q.ramp != null && q.ri === 4 && c.h <= 0 && Math.abs(q.ramp - c.x) < 0.42 && c.v > 3000) {
+      if (q.ramp != null && !c.ph && q.ri === 4 && c.h <= 0 && Math.abs(q.ramp - c.x) < 0.42 && c.v > 3000) {
         c.vh = 1500 + c.v * 0.19;
         c.h = 1;
         if (human) sfx('jump');
@@ -232,8 +265,9 @@ function advance(c, dt) {
             shake(c, 0.3);
           }
         } else {
-          if (hurt(c, o.k === 'cone' ? 4 : o.k === 'hay' ? 8 : 13)) c.v *= o.k === 'cone' ? 0.82 : 0.5;
-          if (human && c.hum >= 0) pop(c, o.k);
+          if (hurt(c, o.k === 'cone' ? 4 : o.k === 'hay' ? 8 : 13)) slow(c, o.k === 'cone' ? 0.9 : c.ph ? 0.68 : 0.5);
+          if (c.ph) impactFx(c, 'f', 3, 0);
+          else if (human) pop(c, o.k);
         }
       }
     }
@@ -277,6 +311,7 @@ function grab(c, k) {
     pl('قەڵغان');
   } else if (k === 'repair') {
     c.dmg = Math.max(0, c.dmg - 45);
+    if (c.ph) for (const z in c.ph.dz) c.ph.dz[z] = Math.max(0, c.ph.dz[z] - 45);
     if (G.mode === 'surv') G.energy = Math.min(100, G.energy + 22);
     sfx('repair');
     pl('چاککردنەوە');

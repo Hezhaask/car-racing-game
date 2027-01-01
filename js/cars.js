@@ -2,6 +2,7 @@
  * cars.js
  * ئۆتۆمۆبیلەکان، تایبەتمەندی و کێشانیان (پشتەوە بۆ یاری، 3D بۆ گەراج). لیستەکە لە data/cars.json.
  */
+import { REAR, paintRear } from './car-paint.js';
 import { S } from './settings.js';
 import { D } from './storage.js';
 import { E, P, R, hex, loadJSON, mk, shade } from './utils.js';
@@ -196,11 +197,12 @@ const carSprite = (type, L) =>
     }
   });
 const spriteCache = new Map();
+const isLocked = (p, c) => !!c.wins && p.st.wins < c.wins;
 const carImg = (type, L) => {
   const k = type + JSON.stringify(L);
   if (!spriteCache.has(k)) {
     if (spriteCache.size > 60) spriteCache.clear();
-    spriteCache.set(k, carSprite(type, L));
+    spriteCache.set(k, REAR[type] ? paintRear(type, L) : carSprite(type, L));
   }
   return spriteCache.get(k);
 };
@@ -548,6 +550,7 @@ function draw3d(c, W, H, yaw, type, L) {
 }
 
 export {
+  isLocked,
   CARS,
   LNAME,
   RIMS,

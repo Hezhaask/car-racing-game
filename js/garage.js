@@ -2,8 +2,11 @@
  * garage.js
  * گەراج: گۆڕینی شێوە، بەهێزکردن و زیادکردنی ئۆتۆمۆبیل.
  */
+import { R, garage3 } from './renderer-3d.js';
+import { wearOf, wearSum } from './vehicle-controller.js';
+import { CHASSIS } from './vehicle-physics.js';
 import { sfx } from './audio.js';
-import { LNAME, RIMS, SPOIL, STYLES, TYPES, TYRES, UPG, allCars, carOf, draw3d, lookOf, upOf } from './cars.js';
+import { LNAME, RIMS, SPOIL, STYLES, TYPES, TYRES, UPG, allCars, isLocked, carOf, draw3d, lookOf, upOf } from './cars.js';
 import { layoutViews, side, turned } from './game-engine.js';
 import { demo } from './game-state.js';
 import { S } from './settings.js';
@@ -11,6 +14,7 @@ import { D, player, saveD } from './storage.js';
 import { ask, back, btn, draw, ic, range, row, toast } from './ui.js';
 import { $, A, COLORS, SCR, esc, fields, hex, ku, mod, ui, uid } from './utils.js';
 
+const DRV = { fwd: 'کێشانی پێشەوە', rwd: 'کێشانی دواوە', awd: 'کێشانی چوار تایە' };
 const edit = (w, f) => {
   const p = player(+w),
     L = p.look[p.car] || (p.look[p.car] = {});
@@ -23,9 +27,12 @@ Object.assign(SCR, {
   garage: (i) => {
     const w = +i || 0,
       p = player(w),
-      c = carOf(p.car),
-      L = lookOf(p),
-      u = upOf(p),
+      c = carOf(ui.gv || p.car),
+      lock = isLocked(p, c),
+      L = lookOf(p, c.id),
+      u = upOf(p, c.id),
+      wear = wearOf(p, c.id),
+      hurt = wearSum(wear),
       st = [
         ['خێرایی', c.sp + u[1] * 2],
         ['تاودان', c.ac + u[0] * 3],
@@ -42,7 +49,7 @@ Object.assign(SCR, {
         x = q.getContext('2d');
       let a = ui.yaw ?? 2.5,
         drag = null;
-      const k = Math.min(2, devicePixelRatio || 1);
+      const k = Math.min(R.ok ? 1.6 : 2, devicePixelRatio || 1);
       q.width = q.clientWidth * k;
       q.height = q.clientHeight * k;
       q.onpointerdown = (e) => {
@@ -60,16 +67,17 @@ Object.assign(SCR, {
         if (!drag && !S.reduce) a += d * 0.5;
         ui.yaw = a;
         x.clearRect(0, 0, q.width, q.height);
-        draw3d(x, q.width, q.height, a, c.type, L);
+        if (!garage3(x, q.width, q.height, a, c, L, wear)) draw3d(x, q.width, q.height, a, c.type, L);
       };
     };
     return [
       'گەراج',
-      `<div class="two gar"><div class="show"><canvas id="turn" aria-label="بۆ سووڕاندن ڕایبکێشە"></canvas><div class="nm"><button class="sq" data-act="car" data-arg="${w}:-1" aria-label="پێشوو">${ic('right')}</button><span><b>${esc(c.name)}</b><small>${TYPES[c.type]} — ${ku(allCars().indexOf(c) + 1)}/${ku(allCars().length)}</small></span><button class="sq" data-act="car" data-arg="${w}:1" aria-label="دواتر">${ic('left')}</button></div>
+      `<div class="two gar"><div class="show"><canvas id="turn" aria-label="بۆ سووڕاندن ڕایبکێشە"></canvas><div class="nm"><button class="sq" data-act="car" data-arg="${w}:-1" aria-label="پێشوو">${ic('right')}</button><span><b>${esc(c.name)}</b><small>${TYPES[c.type]}، ${DRV[c.drv] || DRV.rwd}، ${ku(CHASSIS[c.type].m)} کگم — ${ku(allCars().indexOf(c) + 1)}/${ku(allCars().length)}</small></span><button class="sq" data-act="car" data-arg="${w}:1" aria-label="دواتر">${ic('left')}</button></div>
    <div class="bars">${st.map(([t, v]) => `<div><small>${t}</small><span><i style="width:${Math.min(100, v * 0.92)}%"></i></span></div>`).join('')}</div></div>
-   <div>${row('گەراجی', `<div class="seg">${[0, 1].map((j) => `<button data-act="gar" data-arg="${j}" aria-pressed="${w === j}">${esc(player(j).name)}</button>`).join('')}</div>`)}
+   ${lock ? `<div class="lock">${ic('trophy')}<h3>داخراوە</h3><p>بە ${ku(c.wins)} جار یەکەم بوون لە پێشبڕکێدا دەکرێتەوە. تا ئێستا: ${ku(Math.min(p.st.wins, c.wins))}</p>${btn('gvx', 'گەڕانەوە بۆ ئۆتۆمۆبیلی خۆم', 'lite')}</div><div hidden>` : '<div>'}${row('گەراجی', `<div class="seg">${[0, 1].map((j) => `<button data-act="gar" data-arg="${j}" aria-pressed="${w === j}">${esc(player(j).name)}</button>`).join('')}</div>`)}
    ${row('ڕەنگ', `<span class="cols">${COLORS.map((k) => `<button style="background:${k}" data-act="look" data-arg="${w}:col:${k}" aria-label="ڕەنگ" aria-pressed="${L.col === k}"></button>`).join('')}<label class="any" aria-label="ڕەنگی ئازاد"><input type="color" id="anycol" data-in="col${w}" value="${hex(L.col)}"></label></span>`)}
    ${ch('rim', ['جەنت', RIMS])}${ch('tyre', ['تایە', TYRES])}${ch('sp', ['باڵ', SPOIL])}${ch('light', ['چرا', LNAME])}${ch('style', ['شێوە', STYLES])}
+   ${hurt ? row('زیان: ' + ku(hurt) + '٪', `<button class="buy" data-act="fix" data-arg="${w}" ${p.coins < hurt ? 'disabled' : ''}>چاککردنەوە ${ic('coin')}${ku(hurt)}</button>`, `پێشەوە ${ku(wear.f)}٪، دواوە ${ku(wear.b)}٪، لای چەپ ${ku(wear.l)}٪، لای ڕاست ${ku(wear.r)}٪`) : ''}
    <h3>بەهێزکردن</h3>${UPG.map((t, j) => {
      const cost = (u[j] + 1) * 80;
      return row(
@@ -97,7 +105,22 @@ Object.assign(SCR, {
   },
 });
 Object.assign(A, {
+  gvx: () => {
+    ui.gv = null;
+    draw();
+  },
+  fix: (a) => {
+    const p = player(+a),
+      n = wearSum(wearOf(p));
+    if (p.coins < n) return;
+    p.coins -= n;
+    delete p.wear[p.car];
+    saveD();
+    sfx('repair');
+    draw();
+  },
   gar: (a) => {
+    ui.gv = null;
     ui.arg = a;
     draw();
   },
@@ -105,7 +128,10 @@ Object.assign(A, {
     const [w, d] = a.split(':'),
       p = player(+w),
       L = allCars();
-    p.car = L[mod(L.findIndex((c) => c.id === p.car) + +d, L.length)].id;
+    const c = L[mod(L.findIndex((c) => c.id === (ui.gv || p.car)) + +d, L.length)];
+    ui.gv = null;
+    if (isLocked(p, c)) ui.gv = c.id;
+    else p.car = c.id;
     saveD();
     draw();
   },

@@ -2,6 +2,7 @@
  * leaderboard.js
  * ئەنجام، خەڵات، دەستکەوت و پلەبەندی.
  */
+import { CARS } from './cars.js';
 import { medal } from './championship.js';
 import { G, order } from './game-state.js';
 import { D, IDB, player, saveD } from './storage.js';
@@ -76,7 +77,8 @@ function showResults() {
     }
     const coins = c.coins + (rank ? PR[pl - 1] : stars * 12);
     if (p) {
-      const s = p.st;
+      const s = p.st,
+        w0 = s.wins;
       s.races++;
       if (win) {
         s.wins++;
@@ -98,6 +100,7 @@ function showResults() {
           news.push('دەستکەوت: ' + ACH[k][0]);
         }
       };
+      for (const q of CARS) if (q.wins && w0 < q.wins && s.wins >= q.wins) news.push('ئۆتۆمۆبیلی نوێ کرایەوە: ' + q.name);
       got('first', true);
       got('win', win);
       got('win10', s.wins >= 10);
@@ -148,7 +151,7 @@ function showResults() {
         ? 'یەکەم بوویت!'
         : 'پلەی ' + RANK[A.pl - 1];
   const card = (r) =>
-    `<div class="rc">${two ? avatar(r.p) + `<b>${esc(r.c.name)} — ${RANK[r.pl - 1]}</b>` : ''}<div class="rate">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? 'y' : ''}">${ic('star')}</span>`).join('')}</div><div class="nums">${[
+    `<div class="rc">${r.rank && r.pl <= 3 ? `<p class="medal m${r.pl}">${ic('trophy')}مەدالیای ${['زێڕین', 'زیوین', 'بڕۆنزی'][r.pl - 1]}</p>` : ''}${two ? avatar(r.p) + `<b>${esc(r.c.name)} — ${RANK[r.pl - 1]}</b>` : ''}<div class="rate">${[0, 1, 2].map((i) => `<span class="${i < r.stars ? 'y' : ''}">${ic('star')}</span>`).join('')}</div><div class="nums">${[
       ['کات', fmt(r.t)],
       ['خێراترین', ku(Math.round(r.c.top))],
       ['ئەستێرە', ku(r.c.stars)],

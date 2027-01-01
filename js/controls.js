@@ -2,6 +2,7 @@
  * controls.js
  * تەختەکلیل، دوگمەکانی سەر شاشە و کۆکردنەوەی هەموو کۆنتڕۆڵەکان.
  */
+import { resetCar } from './vehicle-controller.js';
 import { nextCam } from './game-engine.js';
 import { G } from './game-state.js';
 import { activePads, padAct, pads } from './gamepad.js';
@@ -15,6 +16,7 @@ import { $, clamp, coarse, stage, ui } from './utils.js';
 
 const K = {};
 const touch = [{}, {}];
+const gearReq = [0, 0]; // داواکاری گۆڕینی گێڕ لە شێوازی دەستیدا
 /*
  * هەندێک Smart Board ی ئەندرۆید دەستک وەک تەختەکلیل دەنێرێت، بێ e.code.
  * لێرە هەموو جۆرەکان دەکرێن بە یەک ناو. لەو حاڵەتەدا ئۆتۆمۆبیلەکە خۆی پێدەنێت (keys.emu).
@@ -59,6 +61,8 @@ addEventListener('keydown', (e) => {
       if (code === 'KeyP' || code === 'Escape') return pause();
       if (code === 'KeyR') return restart();
       if (code === 'KeyV') return nextCam();
+      if (code === 'KeyT' && G.hum[0]?.ph) return resetCar(G.hum[0]);
+      if (code === 'KeyX' || code === 'KeyZ') gearReq[0] = code === 'KeyX' ? 1 : -1;
       if (code === 'KeyM') return nextSound();
       if (code === 'KeyB') return setSurah(q.surah + 1);
     }
@@ -173,6 +177,9 @@ function control(i) {
     k.drift = k.drift || most('drift') > 0.4;
   }
   if (mode === 'touch' && !k.brake && !(two && mine.length)) k.gas = 1;
+  k.up = gearReq[i] > 0;
+  k.down = gearReq[i] < 0;
+  gearReq[i] = 0;
   return k;
 }
 function release() {
@@ -220,4 +227,4 @@ async function fullscreen(only) {
   } catch {}
 }
 
-export { keys, topLayer, control, edge, edges, fullscreen, navFocus, release, touch, wake };
+export { gearReq, keys, topLayer, control, edge, edges, fullscreen, navFocus, release, touch, wake };

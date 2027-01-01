@@ -2,6 +2,7 @@
  * game-engine.js
  * بزوێنەر: سووڕی سەرەکی، قەبارەی شاشە و کێشانی دیمەن.
  */
+import { CAM3, is3D, render3, size3 } from './renderer-3d.js';
 import { engineSound } from './audio.js';
 import { carImg } from './cars.js';
 import { bubble, cloud, weather } from './effects.js';
@@ -46,6 +47,8 @@ function clipDraw(im, x, y, w, h, clip, vw) {
   g.drawImage(im, 0, 0, im.width, (im.height * vh) / h, x, y, w, vh);
   return true;
 }
+let shown3 = null;
+const camNames = () => (is3D() ? CAM3 : CAM.map((c) => c[2]));
 const CAM = [
   [1, 1, 'پشتەوە'],
   [1.65, 1.06, 'بەرز'],
@@ -53,6 +56,13 @@ const CAM = [
   [1.25, 1.3, 'دوور'],
 ];
 function renderAll(now) {
+  const d3 = !!G.P && is3D();
+  if (d3 !== shown3) {
+    shown3 = d3;
+    $('view3').hidden = !d3;
+    cv.hidden = d3;
+  }
+  if (d3) return render3(now, W, H);
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (const v of G.views) {
     g.save();
@@ -516,6 +526,7 @@ function layout() {
   dpr = Math.min(devicePixelRatio || 1, q);
   const lim = gq() === 'ultra' ? 8.3e6 : gq() === 'high' ? 3.7e6 : 2.1e6;
   if (W * H * dpr * dpr > lim) dpr = Math.sqrt(lim / (W * H));
+  size3(W, H, dpr);
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
   layoutViews();
@@ -558,10 +569,10 @@ function frame(now) {
   }
 }
 const nextCam = () => {
-  S.cam = (S.cam + 1) % CAM.length;
+  S.cam = (S.cam + 1) % camNames().length;
   saveS();
   for (const v of G.views) v.cam = S.cam;
-  toast('کامێرا: ' + CAM[S.cam][2], 1100);
+  toast('کامێرا: ' + camNames()[S.cam], 1100);
 };
 
-export { CAM, GFX, H, W, g, gq, layout, layoutViews, nextCam, setSide, side, startLoop, turned };
+export { GFX, camNames, H, W, g, gq, layout, layoutViews, nextCam, setSide, side, startLoop, turned };

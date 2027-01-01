@@ -2,6 +2,8 @@
  * ui.js
  * بنەمای ڕووکار: پەڕەکان، دیالۆگ، نیشاندەری کاتی یاری و ئایکۆن.
  */
+import { is3D } from './renderer-3d.js';
+import { resetCar } from './vehicle-controller.js';
 import { audio, sfx, vol } from './audio.js';
 import { spriteCache } from './cars.js';
 import { fullscreen, release, touch, wake } from './controls.js';
@@ -132,7 +134,7 @@ function buildHud() {
       return `<div class="ph ${two ? 'half' : ''}" style="${two ? (i ? 'left:0' : 'left:50%') : ''}">
    <div class="bar"><div class="chip who">${avatar(p)}<span>${esc(p.name)}</span></div>${rank ? '<div class="chip"><small>پلە</small><b class="pos"></b></div>' : ''}${G.laps > 1 || m === 'free' || m === 'surv' || m === 'speed' ? '<div class="chip"><small>خول</small><b class="lap"></b></div>' : ''}<div class="chip"><b class="tim"></b></div><div class="chip st">${ic('star')}<b class="star"></b></div>${['drift', 'speed', 'surv'].includes(m) ? '<div class="chip"><small>خاڵ</small><b class="pts"></b></div>' : ''}</div>
    <canvas class="map" width="150" height="150" aria-hidden="true"></canvas>
-   <div class="spd"><b class="kmh"></b><small>کم/ک</small><div class="met nit"><i></i></div>${m === 'surv' ? '<div class="met ene"><i></i></div>' : dmgOn() ? '<div class="met dmg"><i></i></div>' : ''}</div>${wheel}
+   <div class="spd"><b class="kmh"></b><small>کم/ک</small>${G.P ? '<span class="gear"></span><div class="met rpm"><i></i></div>' : ''}<div class="met nit"><i></i></div>${m === 'surv' ? '<div class="met ene"><i></i></div>' : dmgOn() ? '<div class="met dmg"><i></i></div>' : ''}</div>${wheel}
    ${isFinite(G.finish) ? '<div class="prog"></div>' : ''}
    <button tabindex="-1" class="pedal brake" data-hold="${i}:brake"><i></i>وەستان</button><button tabindex="-1" class="pedal gas" data-hold="${i}:gas"><i></i>پێلێنان</button>
    <button tabindex="-1" class="arrow al" data-hold="${i}:l" aria-label="چەپ">${ic('left')}</button><button tabindex="-1" class="arrow ar" data-hold="${i}:r" aria-label="ڕاست">${ic('right')}</button>
@@ -175,6 +177,8 @@ function buildHud() {
       pts: q('.pts'),
       kmh: q('.kmh'),
       nit: q('.nit i'),
+      gear: q('.gear'),
+      rpm: q('.rpm i'),
       dmg: q('.dmg i'),
       ene: q('.ene i'),
       wg: q('.wg'),
@@ -203,7 +207,7 @@ function hud(now) {
   G.hum.forEach((c, i) => {
     const e = ui.hp[i];
     if (!e) return;
-    setT(e.pos, c.out ? '—' : ku(ord.indexOf(c) + 1));
+    setT(e.pos, c.out ? '—' : `${ku(ord.indexOf(c) + 1)}/${ku(ord.length)}`);
     setT(e.lap, G.laps > 1 ? `${ku(Math.min(G.laps, c.lap + 1))}/${ku(G.laps)}` : ku(c.lap + 1));
     setT(e.tim, G.left != null ? ku(G.left.toFixed(1)) : fmt(c.done || G.t));
     if (G.left != null) e.tim.parentNode.classList.toggle('low', G.left < 6);
@@ -211,6 +215,11 @@ function hud(now) {
     setT(e.pts, ku(Math.round(c.pts)));
     setT(e.kmh, ku(Math.round(c.v * KMH)));
     e.nit.style.width = c.nitro * 100 + '%';
+    if (e.gear && c.ph) {
+      setT(e.gear, c.ph.gear < 0 ? 'د' : ku(c.ph.gear)); // د: دواوە
+      e.rpm.style.width = clamp((c.ph.rpm / c.ph.red) * 100, 0, 100) + '%';
+      e.rpm.style.background = c.ph.rpm > c.ph.red * 0.92 ? '#ff4a3d' : '#ffd02e';
+    }
     if (e.dmg) e.dmg.style.width = c.dmg + '%';
     if (e.ene) e.ene.style.width = G.energy + '%';
     G.cars.forEach((q, j) => {
@@ -254,6 +263,7 @@ const tog = (k, t, h) =>
     h,
   );
 function go(scr, arg = null) {
+  ui.gv = null;
   if (ui.scr !== scr || ui.arg !== arg) ui.stack.push([ui.scr, ui.arg]);
   ui.scr = scr;
   ui.arg = arg;
@@ -378,7 +388,14 @@ async function begin(cfg) {
   if (coarse) fullscreen(true);
   wake();
   release();
+  if (is3D()) {
+    // دروستکردنی جیهانی 3D ماوەیەکی کورت دەخایەنێت
+    $('load').textContent = 'ڕێگاکە ئامادە دەکرێت…';
+    $('load').hidden = false;
+    await new Promise((r) => setTimeout(r, 40));
+  }
   startRace(cfg);
+  $('load').hidden = true;
   layoutViews();
   $('menu').hidden = $('screen').hidden = $('over').hidden = true;
   ui.tick = null;
@@ -417,7 +434,7 @@ function pause() {
   G.st = 'pause';
   release();
   $('over').innerHTML =
-    `<div><h2>وەستاوە</h2>${btn('resume', 'بەردەوام بە', 'go')}<div class="bb">${btn('restart', ic('replay') + 'دووبارە', 'lite')}${coarse && !twoUp() ? btn('ctlmode', S.touch ? 'کۆنتڕۆڵ: تیرەکان' : 'کۆنتڕۆڵ: جۆڵاندن', 'lite') : ''}${tiltAt ? btn('calibp', 'ناوەڕاستکردنی سوکان', 'lite') : ''}${btn('cam', ic('cam') + 'کامێرا', 'lite')}${btn('mute', ic(sndIc()) + soundLabel(), 'lite')}${btn('home', ic('home') + 'لیستی سەرەکی', 'lite')}</div></div>`;
+    `<div><h2>وەستاوە</h2>${btn('resume', 'بەردەوام بە', 'go')}<div class="bb">${btn('restart', ic('replay') + 'دووبارە', 'lite')}${coarse && !twoUp() ? btn('ctlmode', S.touch ? 'کۆنتڕۆڵ: تیرەکان' : 'کۆنتڕۆڵ: جۆڵاندن', 'lite') : ''}${tiltAt ? btn('calibp', 'ناوەڕاستکردنی سوکان', 'lite') : ''}${G.P ? btn('unstick', ic('road') + 'گەڕاندنەوە بۆ سەر ڕێگا', 'lite') : ''}${btn('cam', ic('cam') + 'کامێرا', 'lite')}${btn('mute', ic(sndIc()) + soundLabel(), 'lite')}${btn('home', ic('home') + 'لیستی سەرەکی', 'lite')}</div></div>`;
   $('over').hidden = false;
   $('over').querySelector('.go').focus({ preventScroll: true });
 }
@@ -574,6 +591,10 @@ Object.assign(A, {
   resume,
   restart,
   cam: () => nextCam(),
+  unstick: () => {
+    for (const c of G.hum) if (c.ph) resetCar(c);
+    resume();
+  },
   mute: (a, b) => {
     nextSound();
     b.innerHTML = ic(sndIc()) + (b.classList.contains('lite') ? soundLabel() : '');

@@ -3,7 +3,7 @@
  * کارکردن بێ ئینتەرنێت: لە یەکەم کردنەوەدا هەموو فایلەکان پاشەکەوت دەکات.
  * هەر کاتێک فایلێک دەگۆڕیت، ژمارەی VERSION زیاد بکە.
  */
-const VERSION = 'car-racing-v4';
+const VERSION = 'car-racing-v5';
 const FILES = [
   './',
   'assets/audio/music-loop.mp3',
@@ -18,6 +18,7 @@ const FILES = [
   'assets/icons/icon-512.png',
   'assets/icons/icon.svg',
   'css/animations.css',
+  'css/game-3d.css',
   'css/responsive.css',
   'css/style.css',
   'css/themes.css',
@@ -27,6 +28,8 @@ const FILES = [
   'index.html',
   'js/ai-opponents.js',
   'js/audio.js',
+  'js/car-3d.js',
+  'js/car-paint.js',
   'js/cars.js',
   'js/championship.js',
   'js/controls.js',
@@ -37,17 +40,24 @@ const FILES = [
   'js/garage.js',
   'js/leaderboard.js',
   'js/main.js',
+  'js/mesh-tools.js',
   'js/mobile-controls.js',
   'js/multiplayer.js',
   'js/physics.js',
   'js/quran.js',
+  'js/renderer-3d.js',
   'js/replay.js',
+  'js/scenery-3d.js',
   'js/settings.js',
   'js/storage.js',
   'js/track-editor.js',
+  'js/track-path.js',
   'js/tracks.js',
   'js/ui.js',
   'js/utils.js',
+  'js/vehicle-controller.js',
+  'js/vehicle-physics.js',
+  'libs/three/three.module.min.js',
   'manifest.json',
 ];
 

@@ -3,7 +3,7 @@
  * دەستکی PlayStation، Xbox و USB: خوێندنەوە، نەخشەی دوگمە و لەرینەوە.
  */
 import { sfx } from './audio.js';
-import { edge, edges, keys, navFocus, topLayer } from './controls.js';
+import { edge, edges, gearReq, keys, navFocus, topLayer } from './controls.js';
 import { nextCam } from './game-engine.js';
 import { G } from './game-state.js';
 import { pickMode } from './mobile-controls.js';
@@ -238,6 +238,11 @@ function pollPads() {
     if (racing && edge('c' + i, padAct(p, i, 'cam') > 0.5)) nextCam();
     const aud = edge('s' + i, padAct(p, i, 'aud') > 0.5),
       sur = edge('q' + i, padAct(p, i, 'surah') > 0.5);
+    // ئەنالۆگی ڕاست بۆ سەرەوە و خوارەوە: گێڕ (تەنها لە شێوازی دەستی)
+    const ry = p.axes[p.mapping === 'standard' ? 3 : 5] || 0,
+      gu = edge('gu' + i, ry < -0.6),
+      gd = edge('gd' + i, ry > 0.6 && ry < 1.1);
+    if (racing && S.manual && (gu || gd)) gearReq[i] = gu ? 1 : -1;
     if (racing && aud) nextSound();
     if (racing && sur) A.surah(1);
     if (!racing) {

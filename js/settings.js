@@ -2,9 +2,11 @@
  * settings.js
  * ڕێکخستنەکان و داشبۆردی ڕێکخستن. بنەڕەتەکان لە data/settings.json.
  */
+import { R } from './renderer-3d.js';
+import { demo } from './game-state.js';
 import { vol } from './audio.js';
 import { fullscreen } from './controls.js';
-import { CAM, GFX, layout } from './game-engine.js';
+import { camNames, GFX, layout } from './game-engine.js';
 import { ACTIONS, inputInfo, padAct, pads } from './gamepad.js';
 import { roll, tiltAt, tiltSteer } from './mobile-controls.js';
 import { SOUNDS, q, setSound, soundLabel, surahName } from './quran.js';
@@ -58,10 +60,13 @@ const TAB = {
       'کامێرا',
       opts(
         'cam',
-        CAM.map((c, i) => [i, c[2]]),
+        camNames().map((c, i) => [i, c]),
         S.cam,
       ),
-    ),
+    ) +
+    (R.ok
+      ? tog('r3d', 'دیمەنی 3D', 'بیکوژێنەوە ئەگەر ئامێرەکەت لاوازە؛ یارییەکە بە دیمەنی سووکی 2D کار دەکات')
+      : row('دیمەنی 3D', '<small>ئەم وێبگەڕە WebGL ی نییە، بۆیە دیمەنی 2D بەکاردێت</small>')),
   snd: () =>
     row(
       'دەنگی ناو ئۆتۆمۆبیل',
@@ -146,6 +151,21 @@ const TAB = {
   },
   race: () =>
     row(
+      'یارمەتی لێخوڕین',
+      opts(
+        'assist',
+        [
+          ['auto', 'خۆکار'],
+          ['easy', 'ئاسان'],
+          ['normal', 'ئاسایی'],
+          ['sim', 'ڕاستەقینە'],
+        ],
+        S.assist,
+      ),
+      'ئاسان: سوکان ڕێگاکە دەگرێت و پێش پێچ خاو دەبێتەوە. ڕاستەقینە: بێ هیچ یارمەتییەک',
+    ) +
+    tog('manual', 'گێڕی دەستی', 'X بۆ سەرەوە، Z بۆ خوارەوە؛ لە دەستکدا ئەنالۆگی ڕاست') +
+    row(
       'ئاستی یاری',
       opts(
         'level',
@@ -195,7 +215,8 @@ function fixS() {
   S.laps = clamp(+S.laps || 2, 1, 5);
   S.text = clamp(+S.text || 1, 0.85, 1.3);
   S.speed = clamp(+S.speed || 0.85, 0.6, 1.2);
-  S.cam = clamp(S.cam | 0, 0, 3);
+  S.cam = clamp(S.cam | 0, 0, 4);
+  if (!['auto', 'easy', 'normal', 'sim'].includes(S.assist)) S.assist = 'auto';
   if (!Array.isArray(S.map) || S.map.length < 2 || S.mapV !== 3) S.map = [{}, {}]; // نەخشەی کۆن لەوانەیە هەڵە تۆمار کرابێت
   S.mapV = 3;
   if (!SOUNDS.includes(S.sound)) S.sound = S.muted ? 'off' : 'car';
@@ -240,6 +261,7 @@ Object.assign(A, {
     S[k] = ['laps', 'ai', 'cam'].includes(k) ? +v : v;
     saveS();
     if (k === 'gfx') {
+      demo();
       layout();
     }
     draw();
@@ -248,6 +270,10 @@ Object.assign(A, {
     S[k] = !S[k];
     saveS();
     if (k === 'smart') layout();
+    if (k === 'r3d') {
+      demo();
+      layout();
+    }
     draw();
   },
   tab: (a) => {

@@ -2,7 +2,7 @@
  * audio.js
  * دەنگەکان بە Web Audio و مۆسیقای پشتەوە.
  */
-import { G } from './game-state.js';
+import { G, world } from './game-state.js';
 import { twoUp } from './multiplayer.js';
 import { quranOn } from './quran.js';
 import { RP } from './replay.js';
@@ -13,6 +13,8 @@ let ac,
   musicG,
   engs = [],
   skidG,
+  windG,
+  windF,
   musicBuf = null,
   musicSrc = null,
   musicWait = false;
@@ -55,6 +57,15 @@ function audio() {
       skidG.gain.value = 0;
       n.connect(f).connect(skidG).connect(master);
       n.start();
+      const w = ac.createBufferSource();
+      w.buffer = nb;
+      w.loop = true;
+      windF = ac.createBiquadFilter();
+      windF.type = 'lowpass';
+      windG = ac.createGain();
+      windG.gain.value = 0;
+      w.connect(windF).connect(windG).connect(master);
+      w.start();
     }
     ac.resume();
     vol();
@@ -134,6 +145,10 @@ const SFX = {
   },
   skid1: () => noise(0.6, 0.25, 2600, 900),
   jump: () => beep(240, 0.4, 'sine', 0.3, 620),
+  shift: () => {
+    noise(0.06, 0.16, 900, 300);
+    beep(150, 0.05, 'triangle', 0.1, 90);
+  },
   land: () => {
     noise(0.18, 0.4, 500, 120);
   },
@@ -169,13 +184,25 @@ function engineSound() {
       [b, m, k] = ENGS[c?.type] || ENGS.sport;
     e.q.gain.setTargetAtTime(on && c && !c.out ? (0.045 + v * 0.045) / (twoUp() ? 1.5 : 1) : 0, t, 0.08);
     if (!c) return;
-    const f = b + v * k * (c.nOn ? 1.18 : 1);
+    const ph = c.ph && G.st === 'race' ? c.ph : null,
+      fake = ((v * 5.2) % 1) * 0.5 + 0.35 + v * 0.25, // ئۆتۆمۆبیلی بێ فیزیا: دەنگی گێڕەکان لە خێراییەوە
+      rp = ph ? ph.rpm / ph.red : fake,
+      f = G.P ? b * 0.62 + rp * k * 1.15 : b + v * k * (c.nOn ? 1.18 : 1),
+      ld = ph ? ph.thr : 0.6;
+    if (G.P) e.q.gain.setTargetAtTime(on && !c.out ? (0.035 + rp * 0.04 + ld * 0.025) / (twoUp() ? 1.5 : 1) : 0, t, 0.05);
     e.o.frequency.setTargetAtTime(f, t, 0.07);
     e.o2.frequency.setTargetAtTime(f * m, t, 0.07);
-    e.f.frequency.setTargetAtTime(230 + v * 680, t, 0.1);
-    if (on && c.h <= 0) sk = Math.max(sk, Math.abs(c.dr) > 0.3 ? 0.16 : c.brakeOn && v > 0.3 ? 0.09 : 0);
+    e.f.frequency.setTargetAtTime(G.P ? 200 + rp * 520 + ld * 420 : 230 + v * 680, t, 0.08);
+    if (on && ph) sk = Math.max(sk, ph.slip * 0.2);
+    else if (on && c.h <= 0) sk = Math.max(sk, Math.abs(c.dr) > 0.3 ? 0.16 : c.brakeOn && v > 0.3 ? 0.09 : 0);
   });
   skidG.gain.setTargetAtTime(sk, t, 0.05);
+  // با و باران
+  const c0 = G.views[0]?.car,
+    wv = on && c0 ? c0.v / 11500 : 0,
+    wet = world.w === 'rain' ? 0.045 : world.w === 'storm' ? 0.1 : 0;
+  windG.gain.setTargetAtTime(on || G.st === 'count' ? wv * wv * 0.07 + wet : 0, t, 0.15);
+  windF.frequency.setTargetAtTime(wet ? 2600 : 380 + wv * 700, t, 0.2);
   // مۆسیقای پشتەوە: assets/audio/music-loop.mp3
   if (S.music > 0 && !musicBuf && !musicWait) {
     musicWait = true;

@@ -28,6 +28,9 @@
     "dmg": true,
     "alert": true,
     "cam": 0,
+    "r3d": true,
+    "assist": "auto",
+    "manual": false,
     "vibe": true
   },
   "levels": {

@@ -173,6 +173,9 @@ function cleanData(o) {
     for (const k in q.st) q.st[k] = nz(p.st?.[k], 0, 1e9, 0);
     for (const [k, b] of Object.entries(p.best || {}))
       if (/^[\w]+:\d+$/.test(k)) q.best[k] = { t: nz(b.t, 0, 1e5, 999), lap: nz(b.lap, 0, 1e5, 999) };
+    q.wear = {};
+    for (const [k, w] of Object.entries(p.wear || {}))
+      if (carIds.includes(k)) q.wear[k] = { f: i(w.f, 100), b: i(w.b, 100), l: i(w.l, 100), r: i(w.r, 100) };
     q.hist = (p.hist || [])
       .slice(0, 20)
       .map((h) => ({ m: String(h.m), tr: String(h.tr).slice(0, 20), pl: i(h.pl, 9), t: nz(h.t, 0, 1e5, 0) }));

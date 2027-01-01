@@ -73,7 +73,7 @@ const stage = $('stage');
 const ui = { demoX: 0.255, scr: 'home', arg: null, stack: [] };
 const pct = (v) => ku(Math.round(v * 100)) + '٪';
 const fields = new Map(); // کارکردی خانەکانی نووسین
-const VERSION = 4; // لەگەڵ service-worker.js پێکەوە بیگۆڕە
+const VERSION = 5; // لەگەڵ service-worker.js پێکەوە بیگۆڕە
 const SCR = {}; // شاشەکان: هەر فایلێک شاشەی خۆی تۆمار دەکات
 const nz = (v, a, b, d) => {
   v = Number(v);

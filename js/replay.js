@@ -2,13 +2,14 @@
  * replay.js
  * تۆمارکردن و بینینەوەی یاری.
  */
+import { heading } from './vehicle-physics.js';
 import { effects } from './effects.js';
 import { layoutViews } from './game-engine.js';
 import { G, newView, seg } from './game-state.js';
 import { ic } from './ui.js';
 import { $, A, clamp, fields, lerp, ui } from './utils.js';
 
-const RF = 6,
+const RF = 7,
   RHZ = 12;
 function record(dt) {
   const r = G.rec;
@@ -25,6 +26,7 @@ function record(dt) {
     a[o + 2] = c.h;
     a[o + 3] = c.s;
     a[o + 4] = c.v;
+    a[o + 6] = c.ph ? G.P.dAng(heading(c.ph), G.P.at(c.d, c.x).th) : c.yaw || 0;
     a[o + 5] = (c.nOn || c.boost > 0 ? 1 : 0) + (c.brakeOn ? 2 : 0) + (c.out ? 4 : 0) + (c.dr > 0.3 ? 8 : c.dr < -0.3 ? 16 : 0);
   });
   r.f.push(a);
@@ -63,6 +65,7 @@ function stepReplay(dt) {
     c.h = lerp(a[o + 2], b[o + 2], f);
     c.s = lerp(a[o + 3], b[o + 3], f);
     c.v = RP.pause ? 0 : lerp(a[o + 4], b[o + 4], f);
+    c.yaw = lerp(a[o + 6], b[o + 6], f);
     const w = a[o + 5];
     c.nOn = w & 1;
     c.boost = 0;
@@ -72,7 +75,7 @@ function stepReplay(dt) {
   });
   for (const v of G.views) {
     v.sky += ((seg(v.car.d).c * v.car.v) / 11000) * dt * RP.sp * 46;
-    effects(v, dt * RP.sp);
+    if (!G.P) effects(v, dt * RP.sp);
   }
   if (RP.t >= n / RHZ) RP.pause = true;
 }

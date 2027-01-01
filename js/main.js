@@ -2,6 +2,7 @@
  * main.js
  * خاڵی دەستپێک: بارکردنی داتا و ڕووداوە گشتییەکان.
  */
+import { R, info3, init3D } from './renderer-3d.js';
 import { ac } from './audio.js';
 import { loadCars } from './cars.js';
 import { release } from './controls.js';
@@ -54,6 +55,8 @@ async function boot() {
       if (v) PH[p.id] = v;
       else p.photo = false;
     }
+  init3D(); // ئەگەر WebGL نەبوو، یارییەکە بە دیمەنی 2D کار دەکات
+  layout();
   demo();
   layout();
   draw(true);
@@ -72,4 +75,4 @@ boot().catch((e) => {
   $('load').textContent = 'گەمەکە بارنەبوو. پێویستە لەسەر سێرڤەر (GitHub Pages یان localhost) بکرێتەوە، نەک ڕاستەوخۆ لە فایلەوە.';
   console.error(e);
 });
-window.RaceGame = { G, S: () => S, D: () => D, A, ui, RP }; // بۆ گەشەپێدەران
+window.RaceGame = { G, S: () => S, D: () => D, A, ui, RP, info3, R3: R }; // بۆ گەشەپێدەران

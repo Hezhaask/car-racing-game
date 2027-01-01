@@ -1,0 +1,192 @@
+/* ڕووکاری تاریکی نوێ بۆ یاریی 3D */
+#stage {
+  --paper: #12161e;
+  --tint: #1d232e;
+  --tint2: #2a3240;
+  --text: #eef2f8;
+  --red: #d92b20;
+  --red-d: #8f1710;
+  --focus: #ffd02e;
+  background: #0b0e14;
+}
+#stage.hc {
+  --paper: #000;
+  --tint: #151515;
+  --tint2: #2c2c2c;
+  --text: #fff;
+}
+#view3 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#screen,
+#modal > div,
+#over > div {
+  color: var(--text);
+}
+#menu {
+  background: linear-gradient(200deg, #161b25 0%, #0e1118 70%);
+  box-shadow: inset 0.35em 0 0 var(--red);
+}
+#menu h1 {
+  color: #fff;
+}
+.qk button,
+.gr button {
+  background: #262e3b;
+  color: #fff;
+}
+.gr button .ic,
+.qk button .ic {
+  color: #ff6a5c;
+}
+.tr button {
+  background: #262e3b;
+  color: #fff;
+}
+#screen > header {
+  background: #0c0f15;
+  box-shadow: 0 0.16em 0 var(--red);
+}
+.seg button[aria-pressed='true'],
+.envs button[aria-pressed='true'],
+.tabs button[aria-pressed='true'],
+.bb button[aria-pressed='true'],
+.pc .bb button[aria-pressed='true'] {
+  background: var(--red);
+  color: #fff;
+}
+.cols button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 0.18em var(--paper),
+    0 0 0 0.4em #fff;
+}
+.avs button[aria-pressed='true'] {
+  box-shadow: 0 0 0 0.25em #fff;
+}
+.sw button[aria-pressed='true'] {
+  box-shadow: 0 0 0 0.26em var(--sun);
+}
+.lite.red,
+.pc.add,
+.envs .addc {
+  color: #ff8d80;
+}
+.med b,
+.med small {
+  color: var(--text);
+}
+td,
+th {
+  border-color: #ffffff24;
+}
+.mc .ic {
+  color: #ff6a5c;
+}
+.slots em,
+.brk em,
+#over h2 {
+  color: #ff6a5c;
+}
+.row small,
+.mc small {
+  opacity: 0.82;
+}
+.show {
+  background: #171b24;
+  color: var(--text);
+}
+.nm,
+.bars {
+  color: var(--text);
+}
+.nm .sq {
+  background: #2a3240;
+  color: #fff;
+}
+.bars span {
+  background: #ffffff26;
+}
+#turn {
+  height: 14em;
+}
+.lock {
+  text-align: center;
+  padding: 2em 1em;
+  display: grid;
+  justify-items: center;
+  gap: 0.6em;
+}
+.lock > .ic {
+  width: 4em;
+  height: 4em;
+  color: #8b95a5;
+}
+#ed3 {
+  width: 100%;
+  height: 14em;
+  border-radius: 1.2em;
+  display: block;
+}
+#ed3[hidden] {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gr button:hover,
+  .qk button:hover,
+  .mc:hover,
+  .pc:hover,
+  .lite:hover {
+    background: #38424f;
+  }
+}
+.gear {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-inline-start: 0.5em;
+  border-radius: 0.35em;
+  background: #ffffff24;
+  font-weight: 900;
+}
+.met.rpm {
+  height: 0.4em;
+}
+.medal {
+  font-weight: 900;
+  font-size: 1.25em;
+}
+.medal .ic {
+  width: 1.8em;
+  height: 1.8em;
+  margin-inline-end: 0.3em;
+}
+.m1 {
+  color: #ffc21a;
+}
+.m2 {
+  color: #c3ccd8;
+}
+.m3 {
+  color: #d98a4a;
+}
+.pop3 {
+  position: absolute;
+  top: 42%;
+  transform: translateX(-50%);
+  color: #ffd02e;
+  font-weight: 900;
+  font-size: 1.7em;
+  -webkit-text-stroke: 0.14em #0b0e14;
+  paint-order: stroke fill;
+  animation: pop3 1.1s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes pop3 {
+  to {
+    top: 26%;
+    opacity: 0;
+  }
+}

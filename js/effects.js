@@ -2,11 +2,12 @@
  * effects.js
  * گەرد، دووکەڵ، کەشوهەوا و ڕووناکی.
  */
+import { confetti3 } from './renderer-3d.js';
 import { g, gq } from './game-engine.js';
 import { G, world } from './game-state.js';
 import { dmgOn } from './physics.js';
 import { S } from './settings.js';
-import { COLORS, E, mk, mod } from './utils.js';
+import { $, COLORS, E, mk, mod } from './utils.js';
 
 const cloud = mk(260, 110, (c) => {
   E(c, 70, 72, 56, 32, '#fff');
@@ -56,10 +57,21 @@ function pop(c, k) {
       part(v, 0, -0.2, (Math.random() - 0.5) * 6, -1 - Math.random() * 4, 0.05 + Math.random() * 0.06, 0.7, q).s = 8;
 }
 function floatText(v, t) {
+  if (G.P) return pop3(v, t);
   const p = part(v, 0, -1.1, 0, -0.6, 0.1, 1.1, '#fff');
   if (p) p.txt = t;
 }
+/** نووسینی بچووکی سەر شاشە لە دیمەنی 3D */
+function pop3(v, t) {
+  const e = document.createElement('div');
+  e.className = 'pop3';
+  e.textContent = t;
+  e.style.left = v.rect[0] + v.rect[2] / 2 + 'px';
+  $('hud').append(e);
+  setTimeout(() => e.remove(), 1100);
+}
 function confetti() {
+  if (G.P) return S.reduce ? 0 : confetti3();
   for (const v of G.views)
     v.conf = S.reduce
       ? null

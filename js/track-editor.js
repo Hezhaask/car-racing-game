@@ -2,6 +2,9 @@
  * track-editor.js
  * دروستکردن، هەناردە و هاوردەی ڕێگا و زیادکردنی شار.
  */
+import { demo } from './game-state.js';
+import { R, orbit3 } from './renderer-3d.js';
+import { S } from './settings.js';
 import { D, saveD } from './storage.js';
 import { ENVS, cleanTrack, envOf, makeEnv, mapSvg, randomTrack, startDot, thumb, trackOf } from './tracks.js';
 import { ask, back, baseCfg, begin, btn, draw, exportBox, ic, importBox, range, row, sel, toast } from './ui.js';
@@ -20,13 +23,14 @@ Object.assign(SCR, {
       });
     return [
       'دروستکردنی ڕێگا',
-      `<div class="two ed"><div><div id="edmap" style="background:${hex(envOf(t.env).g[0])}">${mapSvg(t)}${startDot(t)}</div><label class="fld">ناوی ڕێگا<input id="edname" data-in="ed.name" maxlength="20" value="${esc(t.name)}"></label>
+      `<div class="two ed"><div><div class="ed3">${R.ok && S.r3d ? '<canvas id="ed3" hidden></canvas>' : ''}</div><div id="edmap" style="background:${hex(envOf(t.env).g[0])}">${mapSvg(t)}${startDot(t)}</div><label class="fld">ناوی ڕێگا<input id="edname" data-in="ed.name" maxlength="20" value="${esc(t.name)}"></label>
    <div class="envs">${[...Object.keys(ENVS), ...Object.keys(D.envs)].map((k) => `<button data-act="edenv" data-arg="${esc(k)}" aria-pressed="${t.env === k}">${esc(envOf(k).name)}</button>`).join('')}${btn('go', ic('plus') + 'شاری نوێ', 'addc', 'newenv')}</div></div>
    <div>${range('ed.len', 'درێژی (مەتر)', t.len, 500, 3000, 50, (v) => ku(v * 2))}${range('ed.width', 'پانی', t.width, 0.75, 1.4, 0.05, pct)}${range('ed.curves', 'ژمارەی پێچەکان', t.curves, 1, 30, 1)}${range('ed.curv', 'توندی پێچ', t.curv, 0.2, 1.7, 0.05, pct)}${range('ed.hills', 'بەرزی و نزمی', t.hills, 0, 2, 0.1, pct)}${range('ed.obst', 'بەربەستەکان', t.obst, 0, 1, 0.05, pct)}${range('ed.ramps', 'ڕامپی بازدان', t.ramps, 0, 8, 1)}${range('ed.items', 'ئەستێرە و خەڵات', t.items, 0, 2, 0.1, pct)}${range('ed.start', 'شوێنی دەستپێک', t.start, 0, 95, 1, (v) => ku(v) + '٪')}
    ${row('جۆر', `<div class="seg"><button data-act="edsp" data-arg="0" aria-pressed="${!t.sprint}">خولی</button><button data-act="edsp" data-arg="1" aria-pressed="${!!t.sprint}">لە خاڵێک بۆ خاڵێک</button></div>`)}${t.sprint ? range('ed.fin', 'شوێنی کۆتایی', t.fin, 20, 100, 1, (v) => ku(v) + '٪ی ڕێگا') : ''}</div></div>
    <h3>ڕێگاکانی من</h3>${D.tracks.length ? `<div class="mine">${D.tracks.map((q) => `<div>${thumb(q)}<b>${esc(q.name)}</b>${btn('edload', ic('edit'), '', q.id)}${btn('edexp', 'هەناردە', '', q.id)}${btn('eddel', ic('trash'), '', q.id)}</div>`).join('')}</div>` : '<p>هێشتا هیچ ڕێگایەکت پاشەکەوت نەکردووە.</p>'}`,
       btn('edrand', ic('dice') + 'هەڕەمەکی', 'lite') +
         btn('edimp', 'هاوردە', 'lite') +
+        (R.ok && S.r3d ? btn('ed3d', 'بینینی 3D', 'lite') : '') +
         btn('edtest', 'تاقیکردنەوە', 'lite') +
         btn('edsave', 'پاشەکەوت', 'go'),
     ];
@@ -55,6 +59,17 @@ Object.assign(A, {
   edsp: (a) => {
     ui.ed.sprint = a === '1';
     draw();
+  },
+  ed3d: () => {
+    const q = $('ed3');
+    if (!q.hidden) return draw();
+    demo(cleanTrack(ui.ed));
+    q.hidden = false;
+    $('edmap').hidden = true;
+    q.width = Math.round(q.clientWidth * 1.4);
+    q.height = Math.round(q.clientHeight * 1.4);
+    const x = q.getContext('2d');
+    ui.tick = (n) => orbit3(x, q.width, q.height, n * 0.00022);
   },
   edrand: () => {
     const r = randomTrack();

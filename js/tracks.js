@@ -39,6 +39,8 @@ const WEATHER = {
   snow: ['بەفر', 0.64],
   fog: ['تەم', 0.95],
   dust: ['تۆز', 0.86],
+  cloudy: ['هەور', 1],
+  storm: ['بارانی بەخوڕ', 0.66],
 };
 const ENVS = {}; // لە data/tracks.json
 const TRACKS = [];
@@ -819,43 +821,63 @@ function trackShape(t) {
   return { c, y, N };
 }
 const mapCache = new Map();
-function trackMap(t) {
+/*
+ * هێڵی ناوەڕاستی ڕێگا وەک بازنەیەکی داخراو. پێچەکان تا ئەو ئاستە دەهێڵرێنەوە
+ * کە ڕێگاکە خۆی نەبڕێت و بەشەکانی لانیکەم ٤٥ پارچە لە یەکەوە دوور بن (بۆ جیهانی 3D پێویستە).
+ */
+function trackLoop(t) {
   const key = [t.seed, t.len, t.curves, t.curv].join();
   if (mapCache.has(key)) return mapCache.get(key);
   const { c, N } = trackShape({ ...t, hills: 0 });
   let tot = 0;
   for (const v of c) tot += v * 0.0042;
-  const fix = (Math.PI * 2 - tot) / N;
-  let a = 0,
-    x = 0,
-    y = 0;
-  const p = [];
-  for (let i = 0; i < N; i++) {
-    a += c[i] * 0.0042 + fix;
-    x += Math.cos(a);
-    y += Math.sin(a);
-    p.push([x, y]);
+  const make = (amp) => {
+    const p = [];
+    let a = 0,
+      x = 0,
+      y = 0;
+    for (let i = 0; i < N; i++) {
+      a += (c[i] * 0.0042 - tot / N) * amp + (Math.PI * 2) / N;
+      x += Math.cos(a);
+      y += Math.sin(a);
+      p.push([x, y]);
+    }
+    for (let i = 0; i < N; i++) {
+      p[i][0] -= (x * (i + 1)) / N;
+      p[i][1] -= (y * (i + 1)) / N;
+    }
+    return p;
+  };
+  const clear = (p) => {
+    for (let i = 0; i < N; i += 9)
+      for (let j = i + 110; j < N; j += 9) {
+        if (N - j + i < 110) break;
+        if ((p[i][0] - p[j][0]) ** 2 + (p[i][1] - p[j][1]) ** 2 < 2025) return false;
+      }
+    return true;
+  };
+  let loop;
+  for (const amp of [1, 0.88, 0.76, 0.65, 0.55, 0.45, 0.36, 0.27, 0.18, 0.1, 0]) {
+    loop = make(amp);
+    if (clear(loop)) break;
   }
-  for (let i = 0; i < N; i++) {
-    p[i][0] -= (x * (i + 1)) / N;
-    p[i][1] -= (y * (i + 1)) / N;
-  }
+  if (mapCache.size > 60) mapCache.clear();
   let x0 = 1e9,
     x1 = -1e9,
     y0 = 1e9,
     y1 = -1e9;
-  for (const q of p) {
+  for (const q of loop) {
     x0 = Math.min(x0, q[0]);
     x1 = Math.max(x1, q[0]);
     y0 = Math.min(y0, q[1]);
     y1 = Math.max(y1, q[1]);
   }
-  const k = 84 / Math.max(x1 - x0, y1 - y0, 1);
-  const out = p.map((q) => [50 + (q[0] - (x0 + x1) / 2) * k, 50 + (q[1] - (y0 + y1) / 2) * k]);
-  if (mapCache.size > 60) mapCache.clear();
+  const k = 84 / Math.max(x1 - x0, y1 - y0, 1),
+    out = { loop, map: loop.map((q) => [50 + (q[0] - (x0 + x1) / 2) * k, 50 + (q[1] - (y0 + y1) / 2) * k]) };
   mapCache.set(key, out);
   return out;
 }
+const trackMap = (t) => trackLoop(t).map;
 const mapPath = (t) => {
   const m = trackMap(t);
   let s = '';
@@ -927,7 +949,20 @@ function buildTrack(t, o = {}) {
           oil: r() < 0.18,
         };
   const L = N * SEG;
-  return { def: t, env, segs, N, L, width: t.width, RW: 2000 * t.width, map: trackMap(t), off, dist: 0 };
+  return {
+    def: t,
+    env,
+    segs,
+    N,
+    L,
+    width: t.width,
+    RW: 2000 * t.width,
+    map: trackMap(t),
+    loop: trackLoop(t).loop,
+    segLen: 200,
+    off,
+    dist: 0,
+  };
 }
 const mapSvg = (t) =>
   `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${mapPath(t)}" fill="none" stroke="#1c2340" stroke-width="11" stroke-linejoin="round"/><path d="${mapPath(t)}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`;
