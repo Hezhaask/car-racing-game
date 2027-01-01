@@ -1,0 +1,40 @@
+{
+  "environments": {
+    "meadow": {"name":"سەوزایی","back":"hills","g":["#86d552","#79c947"],"r":["#6d7383","#676d7d"],"k":["#ffffff","#e8372c"],"decor":["tree","tree","bush","flower","house"],"sky":["#3fb4ee","#d9f5ff"],"far":"#8fd0b4","near":"#4fae62","time":"day","weather":"clear"},
+    "beach": {"name":"کەناری دەریا","back":"sea","g":["#f8d98c","#f2cf7b"],"r":["#756a76","#6f6470"],"k":["#ffffff","#19a0c4"],"decor":["palm","palm","hut","bush","palm"],"sky":["#3fb4ee","#d9f5ff"],"far":"#e88a63","near":"#1fa3b8","time":"sunset","weather":"clear"},
+    "snow": {"name":"شەوی بەفر","back":"peaks","g":["#eaf2ff","#dce8fb"],"r":["#4d5578","#485072"],"k":["#ffffff","#ff5c8a"],"decor":["pine","pine","snowman","pine","house"],"sky":["#3fb4ee","#d9f5ff"],"far":"#4457a6","near":"#8ea6e0","time":"night","weather":"snow","snow":1},
+    "erbil": {"name":"هەولێر","back":"citadel","g":["#d9c48c","#d1ba7f"],"r":["#6e6a6c","#686466"],"k":["#ffffff","#1d8a4a"],"decor":["brick","lamp","tree","brick","flags"],"sky":["#4aaee6","#ffeec9"],"far":"#c98a4e","near":"#a9b25f","time":"day","weather":"clear"},
+    "suli": {"name":"سلێمانی","back":"peaks","g":["#9bc765","#8fbc5a"],"r":["#6a6f80","#64697a"],"k":["#ffffff","#2478e8"],"decor":["block","tree","lamp","tree","house"],"sky":["#3fb4ee","#d9f5ff"],"far":"#9a8f86","near":"#6a9a58","time":"day","weather":"clear"},
+    "duhok": {"name":"دهۆک","back":"peaks","g":["#a9c26a","#9db65f"],"r":["#6d6c78","#676672"],"k":["#ffffff","#ff8a1f"],"decor":["tree","brick","rock","bush","lamp"],"sky":["#3fb4ee","#d9f5ff"],"far":"#b0764d","near":"#7d8f4b","time":"dawn","weather":"clear"},
+    "modern": {"name":"شاری مۆدێرن","back":"city","g":["#8fa0b5","#8697ad"],"r":["#3f4659","#3a4153"],"k":["#ffffff","#00c2d1"],"decor":["tower","block","lamp","tower","lamp"],"sky":["#3fb4ee","#d9f5ff"],"far":"#7f9ccc","near":"#5b78ad","time":"day","weather":"clear"},
+    "mountain": {"name":"کوێستان","back":"peaks","g":["#8dbb62","#82b058"],"r":["#77736f","#716d69"],"k":["#ffffff","#e8372c"],"decor":["pine","rock","pine","bush","rock"],"sky":["#3fb4ee","#d9f5ff"],"far":"#8b9bb5","near":"#5c8a6a","time":"day","weather":"clear"},
+    "desert": {"name":"بیابان","back":"dunes","g":["#f0c478","#e9bb6c"],"r":["#8b7565","#856f5f"],"k":["#ffffff","#d9482b"],"decor":["cactus","rock","cactus","tent","cactus"],"sky":["#58b8e8","#ffe9b8"],"far":"#e2a055","near":"#d28a42","time":"day","weather":"dust"},
+    "forest": {"name":"دارستان","back":"hills","g":["#5fa845","#579e3e"],"r":["#625f5c","#5c5956"],"k":["#ffffff","#ffc21a"],"decor":["tree","pine","tree","bush","pine"],"sky":["#3fb4ee","#d9f5ff"],"far":"#3f8f6a","near":"#2c7045","time":"day","weather":"fog"},
+    "rain": {"name":"شەوی باراناوی","back":"city","g":["#4f7f6a","#497762"],"r":["#414a60","#3c455a"],"k":["#ffffff","#ffc21a"],"decor":["block","lamp","tree","lamp","tower"],"sky":["#3fb4ee","#d9f5ff"],"far":"#39497d","near":"#2b3866","time":"night","weather":"rain"},
+    "ice": {"name":"جادەی بەفر","back":"peaks","g":["#f2f8ff","#e4eefb"],"r":["#8796ad","#8190a7"],"k":["#ffffff","#2478e8"],"decor":["pine","snowman","pine","hut","rock"],"sky":["#3fb4ee","#d9f5ff"],"far":"#a9c0de","near":"#d3e2f4","time":"day","weather":"snow","snow":1},
+    "factory": {"name":"ناوچەی پیشەسازی","back":"factory","g":["#a59c8a","#9c9381"],"r":["#57575e","#525259"],"k":["#ffd02e","#1c2340"],"decor":["factory","barrels","lamp","block","factory"],"sky":["#8fb0c4","#f3e3c4"],"far":"#8c8f9c","near":"#6e6a72","time":"day","weather":"clear"},
+    "rally": {"name":"ڕالی","back":"hills","g":["#9cbf58","#90b34e"],"r":["#b58a58","#ab8150"],"k":["#e9d9b4","#8a6237"],"decor":["tree","rock","flags","tree","bush"],"sky":["#3fb4ee","#d9f5ff"],"far":"#a0a070","near":"#6d8a48","time":"day","weather":"clear","dirt":1},
+    "downtown": {"name":"ناوشار","back":"city","g":["#a8a59c","#9f9c93"],"r":["#4b4e59","#464954"],"k":["#ffffff","#e8372c"],"decor":["block","lamp","brick","tower","lamp"],"sky":["#3fb4ee","#d9f5ff"],"far":"#d08a80","near":"#a8605f","time":"sunset","weather":"clear"},
+    "highway": {"name":"ڕێگای خێرا","back":"hills","g":["#7ec069","#74b660"],"r":["#4f5566","#4a5061"],"k":["#ffffff","#ffffff"],"decor":["lamp","tree","lamp","block","bush"],"sky":["#3fb4ee","#d9f5ff"],"far":"#86b9c9","near":"#57a083","time":"day","weather":"clear"},
+    "stadium": {"name":"پاڵەوانێتی","back":"city","g":["#63bd5b","#59b251"],"r":["#474b58","#424653"],"k":["#ffffff","#e8372c"],"decor":["stand","flags","stand","lamp","flags"],"sky":["#3fb4ee","#d9f5ff"],"far":"#8aa7e0","near":"#5f7fc7","time":"day","weather":"clear"}
+  },
+  "tracks": [
+    {"id":"meadow","name":"سەوزایی","env":"meadow","len":1500,"curves":11,"curv":0.75,"hills":0.6,"width":1,"seed":77,"obst":0.1,"ramps":1,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"beach","name":"کەناری دەریا","env":"beach","len":1800,"curves":14,"curv":1,"hills":0.8,"width":1,"seed":1068,"obst":0.15,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"snow","name":"شەوی بەفر","env":"snow","len":2100,"curves":17,"curv":1.25,"hills":1,"width":1,"seed":2059,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"erbil","name":"هەولێر","env":"erbil","len":1700,"curves":14,"curv":1,"hills":0.5,"width":1,"seed":11,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"suli","name":"سلێمانی","env":"suli","len":1800,"curves":16,"curv":1.1,"hills":1.1,"width":1,"seed":23,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"duhok","name":"دهۆک","env":"duhok","len":1750,"curves":17,"curv":1.2,"hills":1.2,"width":1,"seed":31,"obst":0.25,"ramps":3,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"modern","name":"شاری مۆدێرن","env":"modern","len":1700,"curves":13,"curv":1.1,"hills":0.25,"width":1,"seed":47,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"mountain","name":"کوێستان","env":"mountain","len":1900,"curves":20,"curv":1.4,"hills":1.6,"width":1,"seed":53,"obst":0.25,"ramps":4,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"desert","name":"بیابان","env":"desert","len":2000,"curves":10,"curv":0.9,"hills":0.9,"width":1.15,"seed":61,"obst":0.25,"ramps":4,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"forest","name":"دارستان","env":"forest","len":1750,"curves":19,"curv":1.3,"hills":0.9,"width":0.9,"seed":71,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"rain","name":"شەوی باراناوی","env":"rain","len":1700,"curves":14,"curv":1.1,"hills":0.4,"width":1,"seed":83,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"ice","name":"جادەی بەفر","env":"ice","len":1750,"curves":13,"curv":1,"hills":1,"width":1,"seed":97,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"factory","name":"ناوچەی پیشەسازی","env":"factory","len":1600,"curves":15,"curv":1.25,"hills":0.3,"width":1,"seed":101,"obst":0.55,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"rally","name":"ڕالی","env":"rally","len":1900,"curves":21,"curv":1.5,"hills":1.3,"width":1,"seed":113,"obst":0.35,"ramps":5,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"downtown","name":"ناوشار","env":"downtown","len":1650,"curves":18,"curv":1.35,"hills":0.2,"width":0.92,"seed":127,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"highway","name":"ڕێگای خێرا","env":"highway","len":2400,"curves":8,"curv":0.6,"hills":0.5,"width":1.25,"seed":131,"obst":0.1,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100},
+    {"id":"stadium","name":"پاڵەوانێتی","env":"stadium","len":1800,"curves":15,"curv":1.15,"hills":0.4,"width":1,"seed":149,"obst":0.25,"ramps":2,"items":1,"start":0,"sprint":false,"fin":100}
+  ]
+}

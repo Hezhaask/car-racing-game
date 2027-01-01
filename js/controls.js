@@ -1,0 +1,188 @@
+/**
+ * controls.js
+ * تەختەکلیل، دوگمەکانی سەر شاشە و کۆکردنەوەی هەموو کۆنتڕۆڵەکان.
+ */
+import { nextCam } from './game-engine.js';
+import { G } from './game-state.js';
+import { padAct, padMap, pads } from './gamepad.js';
+import { mode, tiltSteer } from './mobile-controls.js';
+import { twoUp } from './multiplayer.js';
+import { endReplay } from './replay.js';
+import { S } from './settings.js';
+import { back, draw, pause, restart, resume } from './ui.js';
+import { $, clamp, coarse, stage, ui } from './utils.js';
+
+const K = {};
+const touch = [{}, {}];
+addEventListener('keydown', (e) => {
+  if (ui.bind) {
+    ui.bind = null;
+    draw();
+    return;
+  }
+  if (e.target.matches?.('input,textarea,select')) {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  const race = ['race', 'count'].includes(G.st);
+  if (race) {
+    if (!e.repeat) {
+      if (e.code === 'KeyP' || e.code === 'Escape') return pause();
+      if (e.code === 'KeyR') return restart();
+      if (e.code === 'KeyV') return nextCam();
+    }
+    K[e.code] = true;
+    if (/Arrow|Space/.test(e.code) || e.code === 'Tab') e.preventDefault();
+  } else if (G.st === 'pause' && (e.code === 'KeyP' || e.code === 'Escape')) return resume();
+  else if (G.st === 'replay' && e.code === 'Escape') return endReplay();
+  else if (e.code === 'Escape' && ui.stack.length) return back();
+  else if (/^Arrow/.test(e.code) && !(e.target.type === 'range')) {
+    e.preventDefault();
+    navFocus({ ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.code]);
+  }
+  if (e.code === 'KeyF' && !e.repeat) fullscreen();
+});
+addEventListener('keyup', (e) => {
+  K[e.code] = false;
+});
+const edges = {};
+const edge = (key, on) => {
+  const was = edges[key];
+  edges[key] = on;
+  return on && !was;
+};
+function navFocus([dx, dy]) {
+  // گەڕان بەناو دوگمەکاندا بە تیر یان دەستک
+  const root = topLayer(),
+    els = [...root.querySelectorAll('button,input,select,textarea')].filter((e) => !e.disabled && e.offsetParent);
+  if (!els.length) return;
+  const pos = (e) => {
+    let x = e.offsetWidth / 2,
+      y = e.offsetHeight / 2;
+    for (let n = e; n && n !== stage; n = n.offsetParent) {
+      x += n.offsetLeft - (n !== e ? n.scrollLeft : 0);
+      y += n.offsetTop - (n !== e ? n.scrollTop : 0);
+    }
+    return [x, y];
+  };
+  const cur = els.includes(document.activeElement) ? document.activeElement : null;
+  if (!cur) return (root.querySelector('.go') || els[0]).focus();
+  const [a, b] = pos(cur);
+  let best = null,
+    bs = 1e9;
+  for (const e of els) {
+    if (e === cur) continue;
+    const [x, y] = pos(e),
+      u = (x - a) * dx + (y - b) * dy,
+      o = Math.abs((x - a) * dy) + Math.abs((y - b) * dx);
+    if (u < 4) continue;
+    const s = u + o * 2.2;
+    if (s < bs) {
+      bs = s;
+      best = e;
+    }
+  }
+  if (best) {
+    best.focus();
+    best.scrollIntoView({ block: 'nearest' });
+  }
+}
+const topLayer = () =>
+  !$('modal').hidden ? $('modal') : !$('over').hidden ? $('over') : !$('screen').hidden ? $('screen') : stage;
+function control(i) {
+  const k = { steer: 0, gas: 0, brake: 0, nitro: false, drift: false, analog: false },
+    two = twoUp(),
+    t = touch[i],
+    ps = pads(),
+    any = (...a) => a.some((c) => K[c]);
+  let L = t.l,
+    R = t.r;
+  if (!two || i === 0) {
+    L = L || any('ArrowLeft');
+    R = R || any('ArrowRight');
+    k.gas = +any('ArrowUp');
+    k.brake = +(any('ArrowDown') || (!two && any('Space')));
+    k.nitro = two ? any('ShiftRight', 'Slash', 'Enter') : any('ShiftLeft', 'ShiftRight', 'KeyN');
+    k.drift = two ? any('Period', 'ControlRight') : any('KeyC', 'ControlLeft');
+  }
+  if (!two || i === 1) {
+    L = L || any('KeyA');
+    R = R || any('KeyD');
+    k.gas = Math.max(k.gas, +any('KeyW'));
+    k.brake = Math.max(k.brake, +any('KeyS'));
+    if (two) {
+      k.nitro = any('ShiftLeft', 'KeyQ');
+      k.drift = any('KeyE', 'ControlLeft');
+    }
+  }
+  if (t.gas) k.gas = 1;
+  if (t.brake) k.brake = 1;
+  k.nitro = k.nitro || !!t.nitro;
+  k.drift = k.drift || !!t.drift;
+  k.steer = (R ? 1 : 0) - (L ? 1 : 0);
+  if (mode === 'tilt' && i === 0 && !L && !R && !two) {
+    k.steer = tiltSteer();
+    k.analog = true;
+  }
+  const p = two ? ps[i] : ps[0];
+  if (p) {
+    const m = padMap(p, i),
+      s = padAct(p, i, 'right') - padAct(p, i, 'left');
+    if (Math.abs(s) > 0.02) {
+      k.steer = clamp(s * S.sens, -1, 1) * (S.invert ? -1 : 1);
+      k.analog = true;
+    }
+    k.gas = Math.max(k.gas, padAct(p, i, 'gas'));
+    k.brake = Math.max(k.brake, padAct(p, i, 'brake'));
+    k.nitro = k.nitro || padAct(p, i, 'nitro') > 0.4;
+    k.drift = k.drift || padAct(p, i, 'drift') > 0.4;
+  }
+  if (mode === 'touch' && !k.brake && !(two && p)) k.gas = 1;
+  return k;
+}
+function release() {
+  for (const k in K) K[k] = false;
+  for (const t of touch) for (const k in t) t[k] = false;
+  document.querySelectorAll('.pedal.on,.arrow.on').forEach((b) => b.classList.remove('on'));
+  holds.clear();
+}
+const holds = new Map();
+$('hud').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('[data-hold]');
+  if (!b) return;
+  e.preventDefault();
+  try {
+    b.setPointerCapture(e.pointerId);
+  } catch {}
+  const [i, k] = b.dataset.hold.split(':');
+  holds.set(e.pointerId, [+i, k, b]);
+  touch[i][k] = true;
+  b.classList.add('on');
+});
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  $('hud').addEventListener(t, (e) => {
+    const q = holds.get(e.pointerId);
+    if (!q) return;
+    holds.delete(e.pointerId);
+    if (![...holds.values()].some((o) => o[0] === q[0] && o[1] === q[1])) {
+      touch[q[0]][q[1]] = false;
+      q[2].classList.remove('on');
+    }
+  });
+async function wake() {
+  try {
+    await navigator.wakeLock?.request('screen');
+  } catch {}
+}
+async function fullscreen(only) {
+  try {
+    if (document.fullscreenElement) {
+      if (!only) await document.exitFullscreen();
+    } else await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
+  } catch {}
+  try {
+    if (coarse) await screen.orientation?.lock?.('landscape');
+  } catch {}
+}
+
+export { control, edge, edges, fullscreen, navFocus, release, touch, wake };

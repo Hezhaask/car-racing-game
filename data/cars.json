@@ -1,0 +1,28 @@
+{
+  "cars": [
+    {"id":"baz","name":"باز","type":"sport","sp":76,"ac":78,"ha":80,"br":76},
+    {"id":"brusk","name":"بروسکە","type":"sport","sp":80,"ac":82,"ha":76,"br":74},
+    {"id":"hewa","name":"هەوا","type":"sport","sp":74,"ac":76,"ha":86,"br":80},
+    {"id":"tir","name":"تیر","type":"sport","sp":82,"ac":76,"ha":78,"br":78},
+    {"id":"helo","name":"هەڵۆ","type":"super","sp":92,"ac":88,"ha":76,"br":80},
+    {"id":"gerd","name":"گەردەلوول","type":"super","sp":95,"ac":86,"ha":72,"br":78},
+    {"id":"shahin","name":"شاهین","type":"super","sp":90,"ac":92,"ha":78,"br":76},
+    {"id":"ester","name":"ئەستێرە","type":"super","sp":88,"ac":86,"ha":86,"br":84},
+    {"id":"zerin","name":"زێڕین","type":"classic","sp":66,"ac":64,"ha":72,"br":66},
+    {"id":"bapir","name":"باپیرە","type":"classic","sp":62,"ac":62,"ha":78,"br":70},
+    {"id":"gul","name":"گوڵ","type":"classic","sp":64,"ac":70,"ha":76,"br":68},
+    {"id":"mirza","name":"میرزا","type":"classic","sp":70,"ac":62,"ha":70,"br":72},
+    {"id":"pling","name":"پڵنگ","type":"rally","sp":74,"ac":84,"ha":90,"br":82},
+    {"id":"bizin","name":"بزنە کێوی","type":"rally","sp":72,"ac":80,"ha":94,"br":84},
+    {"id":"toz","name":"تۆزاوی","type":"rally","sp":76,"ac":86,"ha":86,"br":80},
+    {"id":"kew","name":"کەو","type":"rally","sp":70,"ac":88,"ha":90,"br":86},
+    {"id":"roket","name":"ڕۆکێت","type":"racing","sp":98,"ac":94,"ha":84,"br":92},
+    {"id":"leser","name":"لەیزەر","type":"racing","sp":96,"ac":96,"ha":86,"br":90},
+    {"id":"ba","name":"ڕەشەبا","type":"racing","sp":100,"ac":90,"ha":80,"br":88},
+    {"id":"agir","name":"ئاگر","type":"racing","sp":94,"ac":98,"ha":82,"br":94},
+    {"id":"shakh","name":"شاخ","type":"off","sp":64,"ac":74,"ha":82,"br":80},
+    {"id":"werch","name":"ورچ","type":"off","sp":62,"ac":70,"ha":78,"br":84},
+    {"id":"zagros","name":"زاگرۆس","type":"off","sp":68,"ac":76,"ha":84,"br":78},
+    {"id":"feil","name":"فیل","type":"off","sp":60,"ac":66,"ha":76,"br":90}
+  ]
+}

@@ -1,0 +1,55 @@
+/* ڕەنگەکان: ئەگەر ویستت ڕووکارەکە بگۆڕیت، لێرەوە دەست پێ بکە */
+:root {
+  color-scheme: light;
+  --red: #e8372c;
+  --red-d: #a81d1a;
+  --sun: #ffd02e;
+  --sun-d: #c98a00;
+  --ink: #1c2340;
+  --sky: #5cc8f5;
+  --paper: #ffffff;
+  --tint: #e6f2fa;
+  --tint2: #cfe3f1;
+  --focus: #2478e8;
+  --gas: #1fa94c;
+  --brake: #e8372c;
+  --side: 0px;
+  --top: 0px;
+}
+#menu :focus-visible,
+#screen > header :focus-visible {
+  --focus: #fff;
+}
+#hud,
+#rep {
+  --focus: #ffd02e;
+}
+
+/* جیاوازیی ڕەنگی بەرز */
+#stage.hc {
+  --red: #9c0f08;
+  --red-d: #5c0603;
+  --ink: #000000;
+  --tint: #f1f1f1;
+  --tint2: #d4d4d4;
+  --sun: #ffe000;
+  --focus: #0038ff;
+}
+.hc .seg button,
+.hc .lite,
+.hc .tc,
+.hc .mc,
+.hc .pc,
+.hc .chip,
+.hc .envs button,
+.hc .tabs button {
+  border: 0.14em solid #000;
+}
+.hc .pedal,
+.hc .arrow,
+.hc .mini {
+  border: 0.25em solid #fff;
+}
+.hc .row small {
+  opacity: 1;
+}

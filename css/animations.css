@@ -1,0 +1,54 @@
+.gas.hint {
+  animation: beat 0.7s infinite alternate;
+}
+.low {
+  animation: blink 0.5s infinite alternate;
+}
+#over > div,
+#modal > div {
+  animation: rise 0.22s ease-out;
+}
+.rate .y {
+  animation: star 0.45s backwards cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.rate .y:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.rate .y:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes beat {
+  to {
+    transform: scale(1.09);
+  }
+}
+@keyframes blink {
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(1.5em);
+    opacity: 0;
+  }
+}
+@keyframes star {
+  from {
+    transform: scale(0) rotate(-60deg);
+  }
+}
+.calm *,
+.calm *::before,
+.calm *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,47 @@
+/* قەبارەی نووسین لە js/game-engine.js (layout) بەپێی شاشە دادەنرێت؛ هەموو پێوانەکان em ن */
+#stage {
+  --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --top: env(safe-area-inset-top, 0px);
+}
+#stage.turned {
+  --side: max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
+  --top: env(safe-area-inset-right, 0px);
+}
+
+/* کۆمپیوتەر: بێ تەچ، پێداڵەکان بچووکتر */
+@media (hover: hover) and (pointer: fine) {
+  #hud[data-ctl='keys'] .ph:not(.half) .pedal {
+    width: 6.4em;
+    height: 6.6em;
+  }
+  #hud[data-ctl='keys'] .ph:not(.half) .mini {
+    bottom: 8.6em;
+    transform: scale(0.8);
+  }
+  #hud[data-ctl='keys'] .half .pedal,
+  #hud[data-ctl='keys'] .half .mini {
+    transform: scale(0.7);
+    transform-origin: 50% 100%;
+  }
+  #hud[data-ctl='keys'] .half .mini {
+    bottom: 9em;
+  }
+  .gr button:hover,
+  .qk button:hover {
+    background: var(--ink);
+  }
+  .mc:hover,
+  .pc:hover,
+  .lite:hover {
+    background: var(--tint2);
+  }
+}
+/* شاشەی زۆر گەورە و Smart Board */
+@media (min-width: 1600px) {
+  .pane {
+    max-width: none;
+  }
+  #menu {
+    width: 50%;
+  }
+}

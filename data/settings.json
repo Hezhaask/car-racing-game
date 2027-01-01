@@ -1,0 +1,37 @@
+{
+  "defaults": {
+    "kids": true,
+    "gfx": "auto",
+    "vol": 0.7,
+    "music": 0,
+    "muted": false,
+    "sens": 1,
+    "dead": 2.5,
+    "calib": 0,
+    "invert": false,
+    "touch": false,
+    "map": [{}, {}],
+    "laps": 2,
+    "ai": 5,
+    "level": "easy",
+    "speed": 0.85,
+    "weather": "track",
+    "time": "track",
+    "smart": false,
+    "text": 1,
+    "contrast": false,
+    "reduce": false,
+    "gasC": "#1fa94c",
+    "brakeC": "#e8372c",
+    "dmg": true,
+    "alert": true,
+    "cam": 0,
+    "vibe": true
+  },
+  "levels": {
+    "easy": ["ئاسان", 0.8, 0.09, 0.9],
+    "normal": ["ناوەند", 0.88, 0.08, 0.5],
+    "hard": ["قورس", 0.945, 0.06, 0.25],
+    "expert": ["شارەزا", 0.99, 0.05, 0.1]
+  }
+}
