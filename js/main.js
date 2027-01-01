@@ -8,6 +8,7 @@ import { release } from './controls.js';
 import { layout, startLoop } from './game-engine.js';
 import { G, demo } from './game-state.js';
 import { RP } from './replay.js';
+import { initQuran } from './quran.js';
 import { S, fixS, loadSettings } from './settings.js';
 import { D, IDB, PH, initStorage } from './storage.js';
 import { loadTracks } from './tracks.js';
@@ -44,6 +45,7 @@ async function boot() {
   await Promise.all([loadCars(), loadTracks(), loadSettings()]);
   initStorage();
   fixS();
+  initQuran();
   await IDB.open();
   Object.assign(sel, { track: D.track });
   for (const p of D.players)

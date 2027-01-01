@@ -4,6 +4,8 @@
     "gfx": "auto",
     "vol": 0.7,
     "music": 0,
+    "sound": "car",
+    "qvol": 0.9,
     "muted": false,
     "sens": 1,
     "dead": 2.5,

@@ -4,6 +4,7 @@
  */
 import { G } from './game-state.js';
 import { twoUp } from './multiplayer.js';
+import { quranOn } from './quran.js';
 import { RP } from './replay.js';
 import { S } from './settings.js';
 
@@ -61,9 +62,11 @@ function audio() {
     ac = null;
   }
 }
+// کاتی لێدانی قورئان، یان بێدەنگ: هیچ دەنگێکی یاری نییە
+const silent = () => S.sound === 'off' || quranOn();
 const vol = () => {
   if (ac) {
-    master.gain.value = S.muted ? 0 : S.vol;
+    master.gain.value = silent() ? 0 : S.vol;
     musicG.gain.value = S.music * 0.5;
   }
 };
@@ -145,7 +148,7 @@ const SFX = {
   note: () => beep(760, 0.09, 'sine', 0.1),
 };
 const sfx = (n) => {
-  if (ac && !S.muted) SFX[n]?.();
+  if (ac && !silent()) SFX[n]?.();
 };
 const ENGS = {
   sport: [58, 1.5, 128],

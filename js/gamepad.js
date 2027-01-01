@@ -7,6 +7,7 @@ import { edge, edges, keys, navFocus, topLayer } from './controls.js';
 import { nextCam } from './game-engine.js';
 import { G } from './game-state.js';
 import { pickMode } from './mobile-controls.js';
+import { nextSound } from './quran.js';
 import { S } from './settings.js';
 import { saveS } from './storage.js';
 import { back, draw, pause, resume, toast } from './ui.js';
@@ -21,6 +22,8 @@ const ACTIONS = {
   drift: 'خلیسکان',
   pause: 'ڕاگرتن',
   cam: 'کامێرا',
+  aud: 'گۆڕینی دەنگ',
+  surah: 'سوورەتی داهاتوو',
 };
 const STD = {
   left: [
@@ -46,6 +49,11 @@ const STD = {
   ],
   pause: [['b', 9]],
   cam: [['b', 3]],
+  aud: [
+    ['b', 8],
+    ['b', 12],
+  ],
+  surah: [['b', 13]],
 };
 const OLD = {
   left: [['a', 0, -1]],
@@ -62,6 +70,8 @@ const OLD = {
   drift: [['b', 3]],
   pause: [['b', 9]],
   cam: [['b', 8]],
+  aud: [['b', 4]],
+  surah: [['b', 5]],
 };
 // دەستکی PS4/PS5 کاتێک وێبگەڕ نەخشەی ستانداردی بۆ نادات
 const RAW_PS = {
@@ -88,6 +98,8 @@ const RAW_PS = {
   ],
   pause: [['b', 9]],
   cam: [['b', 3]],
+  aud: [['b', 8]],
+  surah: [['b', 10]],
 };
 const isRawPS = (p) => p.mapping !== 'standard' && /054c|dualshock|dualsense|wireless controller/i.test(p.id);
 const rawPads = () => {
@@ -224,6 +236,10 @@ function pollPads() {
       else if (G.st === 'pause') resume();
     }
     if (racing && edge('c' + i, padAct(p, i, 'cam') > 0.5)) nextCam();
+    const aud = edge('s' + i, padAct(p, i, 'aud') > 0.5),
+      sur = edge('q' + i, padAct(p, i, 'surah') > 0.5);
+    if (racing && aud) nextSound();
+    if (racing && sur) A.surah(1);
     if (!racing) {
       const d = [
         [0, -1, p.buttons[12]?.pressed || p.axes[1] < -0.6],

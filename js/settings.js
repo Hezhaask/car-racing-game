@@ -7,6 +7,7 @@ import { fullscreen } from './controls.js';
 import { CAM, GFX, layout } from './game-engine.js';
 import { ACTIONS, inputInfo, padAct, pads } from './gamepad.js';
 import { roll, tiltAt, tiltSteer } from './mobile-controls.js';
+import { SOUNDS, q, setSound, soundLabel, surahName } from './quran.js';
 import { LS, player, saveS } from './storage.js';
 import { TIMES, WEATHER } from './tracks.js';
 import { ask, btn, draw, ic, opts, range, row, toast, tog } from './ui.js';
@@ -62,7 +63,21 @@ const TAB = {
       ),
     ),
   snd: () =>
-    tog('muted', 'بێدەنگ') +
+    row(
+      'دەنگی ناو ئۆتۆمۆبیل',
+      opts(
+        'sound',
+        SOUNDS.map((k) => [k, soundLabel(k)]),
+        S.sound,
+      ),
+      'لە کاتی قورئاندا هەموو دەنگەکانی تری یارییەکە دەوەستن',
+    ) +
+    row(
+      'جوزئی عەم',
+      `<span class="bb">${btn('surah', 'پێشوو', 'lite', '-1')}<b>${surahName(q.surah)}</b>${btn('surah', 'داهاتوو', 'lite', '1')}</span>`,
+      'دەنگەکە لە ئینتەرنێتەوە دێت (mp3quran.net)',
+    ) +
+    range('qvol', 'دەنگی قورئان', S.qvol, 0, 1, 0.05, pct) +
     range('vol', 'دەنگی گشتی', S.vol, 0, 1, 0.05, pct) +
     range('music', 'مۆسیقای پشتەوە', S.music, 0, 1, 0.05, (v) => (v ? pct(v) : 'کوژاوە')),
   ctl: () => {
@@ -183,6 +198,9 @@ function fixS() {
   S.cam = clamp(S.cam | 0, 0, 3);
   if (!Array.isArray(S.map) || S.map.length < 2 || S.mapV !== 3) S.map = [{}, {}]; // نەخشەی کۆن لەوانەیە هەڵە تۆمار کرابێت
   S.mapV = 3;
+  if (!SOUNDS.includes(S.sound)) S.sound = S.muted ? 'off' : 'car';
+  S.muted = false; // ئێستا S.sound === 'off' ە
+  S.qvol = clamp(+(S.qvol ?? 0.9), 0, 1);
   S.vol = clamp(+S.vol, 0, 1);
   S.music = clamp(+S.music || 0, 0, 1);
 }
@@ -215,6 +233,10 @@ Object.assign(A, {
   },
   set: (a) => {
     const [k, v] = a.split('=');
+    if (k === 'sound') {
+      setSound(v);
+      return draw();
+    }
     S[k] = ['laps', 'ai', 'cam'].includes(k) ? +v : v;
     saveS();
     if (k === 'gfx') {
@@ -225,7 +247,6 @@ Object.assign(A, {
   tog: (k) => {
     S[k] = !S[k];
     saveS();
-    if (k === 'muted') vol();
     if (k === 'smart') layout();
     draw();
   },

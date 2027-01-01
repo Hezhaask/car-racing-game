@@ -12,6 +12,7 @@ import { edit } from './garage.js';
 import { tiltAt, mode, needAsk, pickMode, startTilt } from './mobile-controls.js';
 import { twoUp } from './multiplayer.js';
 import { dmgOn } from './physics.js';
+import { nextSound, soundLabel } from './quran.js';
 import { DEF, S } from './settings.js';
 import { D, IDB, PH, player, saveD, saveS } from './storage.js';
 import { ENVS, TIMES, WEATHER, randomTrack, trackOf } from './tracks.js';
@@ -103,6 +104,7 @@ const I = {
   dice: '<path fill-rule="evenodd" d="M5 2h14a3 3 0 013 3v14a3 3 0 01-3 3H5a3 3 0 01-3-3V5a3 3 0 013-3zm2.500 3.500a2 2 0 100 4 2 2 0 000-4zm9 9a2 2 0 100 4 2 2 0 000-4zM12 10a2 2 0 100 4 2 2 0 000-4z"/>',
   robot:
     '<path fill-rule="evenodd" d="M11 1h2v4h5a3 3 0 013 3v9a3 3 0 01-3 3H6a3 3 0 01-3-3V8a3 3 0 013-3h5zM8 9.500a2 2 0 100 4 2 2 0 000-4zm8 0a2 2 0 100 4 2 2 0 000-4zM8 16h8v1.500H8z"/>',
+  book: '<path d="M2 4c4-1 7-.5 9 1.500V20c-2-2-5-2.500-9-1.500zM22 4c-4-1-7-.5-9 1.500V20c2-2 5-2.500 9-1.500z"/>',
   cam: '<path fill-rule="evenodd" d="M8 4h8l2 3h4v13H2V7h4zm4 4.500a4.500 4.500 0 100 9 4.500 4.500 0 000-9z"/>',
   plus: '<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/>',
   trash: '<path d="M9 2h6v2h5v3H4V4h5zM5.500 9h13L17 22H7z"/>',
@@ -137,7 +139,7 @@ function buildHud() {
    <button tabindex="-1" class="mini nb" data-hold="${i}:nitro" aria-label="نایترۆ">${ic('bolt')}</button>${S.kids && m !== 'drift' ? '' : `<button tabindex="-1" class="mini db" data-hold="${i}:drift" aria-label="خلیسکان">${ic('drift')}</button>`}</div>`;
     })
     .join('');
-  s += `<div class="sys ${two ? 'mid' : ''}">${two ? '' : `<button class="sq" tabindex="-1" data-act="cam" aria-label="کامێرا">${ic('cam')}</button><button class="sq" tabindex="-1" data-act="mute" aria-label="دەنگ">${ic(S.muted ? 'mute' : 'sound')}</button>`}<button class="sq" tabindex="-1" data-act="pause" aria-label="ڕاگرتن">${ic('pause')}</button></div>`;
+  s += `<div class="sys ${two ? 'mid' : ''}">${two ? '' : `<button class="sq" tabindex="-1" data-act="cam" aria-label="کامێرا">${ic('cam')}</button><button class="sq" tabindex="-1" data-act="mute" aria-label="گۆڕینی دەنگ">${ic(sndIc())}</button>`}<button class="sq" tabindex="-1" data-act="pause" aria-label="ڕاگرتن">${ic('pause')}</button></div>`;
   $('hud').innerHTML = s;
   $('hud').className = two ? 'two' : '';
   ui.hp = [...$('hud').querySelectorAll('.ph')].map((e, i) => {
@@ -306,6 +308,7 @@ function applyLook() {
   stage.classList.toggle('hc', S.contrast);
   stage.classList.toggle('calm', S.reduce);
 }
+const sndIc = () => (S.sound === 'off' ? 'mute' : S.sound === 'car' ? 'sound' : 'book');
 const homeKids = () => `<h1>پێشبڕکێی ئۆتۆمۆبیل</h1>
  <div class="sw" role="group" aria-label="ڕەنگی ئۆتۆمۆبیل">${COLORS.map((c, i) => `<button style="--c:${c}" data-act="color" data-arg="${i}" aria-label="${CNAME[i]}" aria-pressed="${player(0).color === c}"></button>`).join('')}</div>
  <div class="tr">${['meadow', 'beach', 'snow'].map((id, i) => `<button data-act="ktrack" data-arg="${id}" aria-pressed="${D.track === id}"><i style="background:linear-gradient(${['#3fb4ee', '#ff9a56', '#141b52'][i]} 58%,${ENVS[id].g[1]} 58%)"></i>${ENVS[id].name}<small>${['ئاسان', 'ناوەند', 'خێرا'][i]}</small></button>`).join('')}</div>
@@ -414,7 +417,7 @@ function pause() {
   G.st = 'pause';
   release();
   $('over').innerHTML =
-    `<div><h2>وەستاوە</h2>${btn('resume', 'بەردەوام بە', 'go')}<div class="bb">${btn('restart', ic('replay') + 'دووبارە', 'lite')}${coarse && !twoUp() ? btn('ctlmode', S.touch ? 'کۆنتڕۆڵ: تیرەکان' : 'کۆنتڕۆڵ: جۆڵاندن', 'lite') : ''}${tiltAt ? btn('calibp', 'ناوەڕاستکردنی سوکان', 'lite') : ''}${btn('cam', ic('cam') + 'کامێرا', 'lite')}${btn('mute', ic(S.muted ? 'mute' : 'sound') + 'دەنگ', 'lite')}${btn('home', ic('home') + 'لیستی سەرەکی', 'lite')}</div></div>`;
+    `<div><h2>وەستاوە</h2>${btn('resume', 'بەردەوام بە', 'go')}<div class="bb">${btn('restart', ic('replay') + 'دووبارە', 'lite')}${coarse && !twoUp() ? btn('ctlmode', S.touch ? 'کۆنتڕۆڵ: تیرەکان' : 'کۆنتڕۆڵ: جۆڵاندن', 'lite') : ''}${tiltAt ? btn('calibp', 'ناوەڕاستکردنی سوکان', 'lite') : ''}${btn('cam', ic('cam') + 'کامێرا', 'lite')}${btn('mute', ic(sndIc()) + soundLabel(), 'lite')}${btn('home', ic('home') + 'لیستی سەرەکی', 'lite')}</div></div>`;
   $('over').hidden = false;
   $('over').querySelector('.go').focus({ preventScroll: true });
 }
@@ -456,7 +459,7 @@ stage.addEventListener('input', (e) => {
   if (o) o.textContent = rangeText(k, +v);
 });
 const rangeText = (k, v) =>
-  ['vol', 'music', 'sens', 'speed', 'text', 'ed.width', 'ed.curv', 'ed.hills', 'ed.obst', 'ed.items'].includes(k)
+  ['vol', 'qvol', 'music', 'sens', 'speed', 'text', 'ed.width', 'ed.curv', 'ed.hills', 'ed.obst', 'ed.items'].includes(k)
     ? pct(v)
     : k === 'ed.len'
       ? ku(v * 2)
@@ -572,10 +575,8 @@ Object.assign(A, {
   restart,
   cam: () => nextCam(),
   mute: (a, b) => {
-    S.muted = !S.muted;
-    saveS();
-    vol();
-    b.innerHTML = ic(S.muted ? 'mute' : 'sound') + (b.classList.contains('lite') ? 'دەنگ' : '');
+    nextSound();
+    b.innerHTML = ic(sndIc()) + (b.classList.contains('lite') ? soundLabel() : '');
   },
 });
 

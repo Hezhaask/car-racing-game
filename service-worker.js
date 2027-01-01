@@ -3,7 +3,7 @@
  * کارکردن بێ ئینتەرنێت: لە یەکەم کردنەوەدا هەموو فایلەکان پاشەکەوت دەکات.
  * هەر کاتێک فایلێک دەگۆڕیت، ژمارەی VERSION زیاد بکە.
  */
-const VERSION = 'car-racing-v3';
+const VERSION = 'car-racing-v4';
 const FILES = [
   './',
   'assets/audio/music-loop.mp3',
@@ -40,6 +40,7 @@ const FILES = [
   'js/mobile-controls.js',
   'js/multiplayer.js',
   'js/physics.js',
+  'js/quran.js',
   'js/replay.js',
   'js/settings.js',
   'js/storage.js',

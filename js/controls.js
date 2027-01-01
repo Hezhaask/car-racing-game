@@ -7,6 +7,7 @@ import { G } from './game-state.js';
 import { activePads, padAct, pads } from './gamepad.js';
 import { mode, tiltSteer } from './mobile-controls.js';
 import { twoUp } from './multiplayer.js';
+import { nextSound, q, setSurah } from './quran.js';
 import { endReplay } from './replay.js';
 import { S } from './settings.js';
 import { back, draw, pause, restart, resume } from './ui.js';
@@ -58,6 +59,8 @@ addEventListener('keydown', (e) => {
       if (code === 'KeyP' || code === 'Escape') return pause();
       if (code === 'KeyR') return restart();
       if (code === 'KeyV') return nextCam();
+      if (code === 'KeyM') return nextSound();
+      if (code === 'KeyB') return setSurah(q.surah + 1);
     }
     K[code] = true;
     if (/Arrow|Space|Enter|Tab/.test(code) || keys.emu) e.preventDefault();

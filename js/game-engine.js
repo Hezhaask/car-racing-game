@@ -9,6 +9,7 @@ import { CAMH, CAR_W, DEPTH, G, SEG, seg, world } from './game-state.js';
 import { pollPads } from './gamepad.js';
 import { dmgOn, update } from './physics.js';
 import { replayUi, stepReplay } from './replay.js';
+import { quranTick } from './quran.js';
 import { S } from './settings.js';
 import { saveS } from './storage.js';
 import { BH, BW, SIZE, SPR } from './tracks.js';
@@ -544,6 +545,7 @@ function frame(now) {
   if (['race', 'count', 'over'].includes(G.st)) hud(now);
   if (G.st === 'replay') replayUi();
   engineSound();
+  quranTick(now);
   ui.tick?.(now);
   if (S.gfx === 'auto' && G.st === 'race' && raw < 200) {
     if (raw > 27) slow++;
