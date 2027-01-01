@@ -4,7 +4,7 @@
  */
 import { nextCam } from './game-engine.js';
 import { G } from './game-state.js';
-import { padAct, padMap, pads } from './gamepad.js';
+import { activePads, padAct, pads } from './gamepad.js';
 import { mode, tiltSteer } from './mobile-controls.js';
 import { twoUp } from './multiplayer.js';
 import { endReplay } from './replay.js';
@@ -124,20 +124,21 @@ function control(i) {
     k.steer = tiltSteer();
     k.analog = true;
   }
-  const p = two ? ps[i] : ps[0];
-  if (p) {
-    const m = padMap(p, i),
-      s = padAct(p, i, 'right') - padAct(p, i, 'left');
+  // یەک یاریزان: هەموو دەستکە چالاکەکان پێکەوە. دوو یاریزان: هەرکەسە دەستکی خۆی.
+  const mine = two ? ps.slice(i, i + 1) : activePads(),
+    most = (a) => Math.max(0, ...mine.map((p) => padAct(p, i, a)));
+  if (mine.length) {
+    const s = most('right') - most('left');
     if (Math.abs(s) > 0.02) {
       k.steer = clamp(s * S.sens, -1, 1) * (S.invert ? -1 : 1);
       k.analog = true;
     }
-    k.gas = Math.max(k.gas, padAct(p, i, 'gas'));
-    k.brake = Math.max(k.brake, padAct(p, i, 'brake'));
-    k.nitro = k.nitro || padAct(p, i, 'nitro') > 0.4;
-    k.drift = k.drift || padAct(p, i, 'drift') > 0.4;
+    k.gas = Math.max(k.gas, most('gas'));
+    k.brake = Math.max(k.brake, most('brake'));
+    k.nitro = k.nitro || most('nitro') > 0.4;
+    k.drift = k.drift || most('drift') > 0.4;
   }
-  if (mode === 'touch' && !k.brake && !(two && p)) k.gas = 1;
+  if (mode === 'touch' && !k.brake && !(two && mine.length)) k.gas = 1;
   return k;
 }
 function release() {
@@ -185,4 +186,4 @@ async function fullscreen(only) {
   } catch {}
 }
 
-export { control, edge, edges, fullscreen, navFocus, release, touch, wake };
+export { topLayer, control, edge, edges, fullscreen, navFocus, release, touch, wake };

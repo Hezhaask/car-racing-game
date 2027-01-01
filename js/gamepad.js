@@ -3,14 +3,14 @@
  * دەستکی PlayStation، Xbox و USB: خوێندنەوە، نەخشەی دوگمە و لەرینەوە.
  */
 import { sfx } from './audio.js';
-import { edge, edges, navFocus } from './controls.js';
+import { edge, edges, navFocus, topLayer } from './controls.js';
 import { nextCam } from './game-engine.js';
 import { G } from './game-state.js';
 import { pickMode } from './mobile-controls.js';
 import { S } from './settings.js';
 import { saveS } from './storage.js';
 import { back, draw, pause, resume, toast } from './ui.js';
-import { A, ku, ui } from './utils.js';
+import { $, A, ku, stage, ui } from './utils.js';
 
 const ACTIONS = {
   left: 'چەپ',
@@ -63,25 +63,104 @@ const OLD = {
   pause: [['b', 9]],
   cam: [['b', 8]],
 };
-const pads = () => {
+// دەستکی PS4/PS5 کاتێک وێبگەڕ نەخشەی ستانداردی بۆ نادات
+const RAW_PS = {
+  left: [
+    ['a', 0, -1],
+    ['h', 9, -1],
+  ],
+  right: [
+    ['a', 0, 1],
+    ['h', 9, 1],
+  ],
+  gas: [
+    ['b', 7],
+    ['b', 1],
+  ],
+  brake: [
+    ['b', 6],
+    ['b', 2],
+  ],
+  nitro: [['b', 0]],
+  drift: [
+    ['b', 5],
+    ['b', 4],
+  ],
+  pause: [['b', 9]],
+  cam: [['b', 3]],
+};
+const isRawPS = (p) => p.mapping !== 'standard' && /054c|dualshock|dualsense|wireless controller/i.test(p.id);
+const rawPads = () => {
   try {
     return [...navigator.getGamepads()].filter((p) => p && p.connected);
   } catch {
     return [];
   }
 };
+
+/*
+ * هەندێک ئامێر (Smart Board، DS4Windows، هەستەوەری جووڵەی دەستک) چەند «دەستک»ێک دەناسێنن.
+ * تەنها ئەوەیان بەکاردەهێنرێت کە دوگمەیەکی بەڕاستی دابگیرێت، بەپێی ڕیزی یەکەم دابگرتن.
+ * ئەگەر دوو ئامێر هەمیشە پێکەوە بگۆڕێن، یەک دەستکن و دووەمیان وەک هاوتا (twin) دادەنرێت.
+ */
+const known = new Map();
+const TWIN_MS = 120;
+const keyOf = (p) => p.index + '|' + p.id;
+function scanPads() {
+  const now = performance.now(),
+    raw = rawPads(),
+    alive = new Set(raw.map(keyOf));
+  for (const k of known.keys()) if (!alive.has(k)) known.delete(k);
+  for (const p of raw) {
+    const k = keyOf(p),
+      sig = p.buttons.map((b) => (b.pressed ? 1 : 0)).join('');
+    let e = known.get(k);
+    if (!e) known.set(k, (e = { sig, last: -1e9, on: 0, twin: null, checked: true }));
+    else if (e.sig !== sig) {
+      e.sig = sig;
+      e.last = now;
+      e.checked = false;
+    }
+  }
+  for (const [k, e] of known) {
+    if (e.last === now && !e.on) {
+      const t = [...known].find(([q, o]) => q !== k && o.on && !o.twin && Math.abs(o.last - now) < TWIN_MS);
+      e.on = now + (t ? 0.5 : 0);
+      e.twin = t ? t[0] : null;
+    }
+    if (e.twin && !e.checked && now - e.last > TWIN_MS) {
+      e.checked = true;
+      const t = known.get(e.twin);
+      if (!t || Math.abs(t.last - e.last) > TWIN_MS) e.twin = null; // بە تەنها گۆڕا: دەستکێکی جیاوازە
+    }
+  }
+}
+const activePads = () =>
+  rawPads()
+    .filter((p) => known.get(keyOf(p))?.on)
+    .sort((a, b) => known.get(keyOf(a)).on - known.get(keyOf(b)).on);
+const pads = () => activePads().filter((p) => !known.get(keyOf(p)).twin);
+const padList = () => rawPads().map((p) => ({ id: p.id, mapping: p.mapping || '—', on: !!known.get(keyOf(p))?.on }));
+
 const bindVal = (p, b) => {
   if (b[0] === 'b') return p.buttons[b[1]]?.value || +(p.buttons[b[1]]?.pressed || 0);
+  if (b[0] === 'h') {
+    const v = p.axes[b[1]];
+    if (v == null || v > 1.1) return 0;
+    const n = Math.round((v + 1) * 3.5); // ٠ سەرەوە، ٢ ڕاست، ٤ خوارەوە، ٦ چەپ
+    return b[2] > 0 ? +(n >= 1 && n <= 3) : +(n >= 5 && n <= 7);
+  }
   const v = (p.axes[b[1]] || 0) * b[2];
   return v < 0.14 ? 0 : (v - 0.14) / 0.86;
 };
 const padMap = (p, i) => ({
-  ...(p.mapping === 'standard' ? STD : OLD),
+  ...(p.mapping === 'standard' ? STD : isRawPS(p) ? RAW_PS : OLD),
   ...Object.fromEntries(Object.entries(S.map[i] || {}).map(([k, b]) => [k, [b]])),
 });
 const padAct = (p, i, a) => Math.max(0, ...padMap(p, i)[a].map((b) => bindVal(p, b)));
 let lastPads = 0;
 function pollPads() {
+  scanPads();
   const ps = pads();
   if (ps.length !== lastPads) {
     toast(ps.length > lastPads ? `دەستک پەیوەست بوو (${ku(ps.length)})` : 'دەستک پچڕا', 2200);
@@ -105,6 +184,7 @@ function pollPads() {
     return;
   }
   ps.slice(0, 2).forEach((p, i) => {
+    const okB = isRawPS(p) ? 1 : 0;
     const racing = ['race', 'count'].includes(G.st);
     if (edge('p' + i, padAct(p, i, 'pause') > 0.5)) {
       if (racing) pause();
@@ -121,13 +201,20 @@ function pollPads() {
       d.forEach((q, k) => {
         if (edge('n' + i + k, !!q[2])) navFocus(q);
       });
-      if (edge('a' + i, !!p.buttons[0]?.pressed)) document.activeElement?.click?.();
-      if (edge('b' + i, !!p.buttons[1]?.pressed) && ui.stack.length) back();
+      if (edge('a' + i, !!p.buttons[okB]?.pressed)) pressFocused();
+      if (edge('b' + i, !!p.buttons[okB + 1]?.pressed) && ui.stack.length) back();
     } else {
-      edges['a' + i] = !!p.buttons[0]?.pressed;
-      edges['b' + i] = !!p.buttons[1]?.pressed;
+      edges['a' + i] = !!p.buttons[okB]?.pressed;
+      edges['b' + i] = !!p.buttons[okB + 1]?.pressed;
     }
   });
+}
+// ئەگەر هێشتا هیچ دوگمەیەک هەڵنەبژێردرابێت، دوگمەی سەرەکیی پەڕەکە بەکاردێت
+function pressFocused() {
+  const el = document.activeElement,
+    top = topLayer();
+  if (el && el !== document.body && top.contains(el) && el.matches('button,input,select,label')) el.click();
+  else (top === stage ? $('menu') : top).querySelector('.go')?.click();
 }
 const bound = () => {
   ui.bind = null;
@@ -162,4 +249,4 @@ Object.assign(A, {
   },
 });
 
-export { ACTIONS, buzz, padAct, padMap, pads, pollPads };
+export { activePads, padList, ACTIONS, buzz, padAct, padMap, pads, pollPads };

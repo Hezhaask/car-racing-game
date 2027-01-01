@@ -5,7 +5,7 @@
 import { vol } from './audio.js';
 import { fullscreen } from './controls.js';
 import { CAM, GFX, layout } from './game-engine.js';
-import { ACTIONS, padAct, pads } from './gamepad.js';
+import { ACTIONS, padAct, pads, padList } from './gamepad.js';
 import { roll, tiltAt, tiltSteer } from './mobile-controls.js';
 import { LS, player, saveS } from './storage.js';
 import { TIMES, WEATHER } from './tracks.js';
@@ -111,6 +111,11 @@ const TAB = {
     const nm = (b) => (b ? (b[0] === 'b' ? 'دوگمە ' + ku(b[1]) : 'ئەکس ' + ku(b[1]) + (b[2] > 0 ? '+' : '−')) : 'بنەڕەت');
     return (
       `<p>${ps.length ? '' : 'هیچ دەستکێک نەدۆزرایەوە. دەستکەکە بە USB یان Bluetooth ببەستەوە و یەک دوگمەی دابگرە.'}</p>` +
+      (padList().length
+        ? `<p><small>ئامێرە ناسراوەکان: ${padList()
+            .map((q) => `${esc(q.id.slice(0, 40))} [${esc(q.mapping)}] ${q.on ? '✓' : ''}`)
+            .join(' | ')}</small></p>`
+        : '') +
       [0, 1]
         .map(
           (i) =>

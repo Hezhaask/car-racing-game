@@ -60,6 +60,9 @@ async function boot() {
   // کارکردن بێ ئینتەرنێت: service-worker.js هەموو فایلەکان لە یەکەم کردنەوەدا پاشەکەوت دەکات
   if ('serviceWorker' in navigator && !window.claude && (location.protocol === 'https:' || location.hostname === 'localhost'))
     try {
+      // کاتێک وەشانی نوێ دێت و یاری نەکراوە، پەڕەکە خۆی نوێ دەبێتەوە
+      if (navigator.serviceWorker.controller)
+        navigator.serviceWorker.addEventListener('controllerchange', () => G.st === 'menu' && location.reload(), { once: true });
       await navigator.serviceWorker.register('service-worker.js');
     } catch {}
 }
