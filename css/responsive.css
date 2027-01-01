@@ -8,24 +8,8 @@
   --top: env(safe-area-inset-right, 0px);
 }
 
-/* کۆمپیوتەر: بێ تەچ، پێداڵەکان بچووکتر */
+/* ماوس */
 @media (hover: hover) and (pointer: fine) {
-  #hud[data-ctl='keys'] .ph:not(.half) .pedal {
-    width: 6.4em;
-    height: 6.6em;
-  }
-  #hud[data-ctl='keys'] .ph:not(.half) .mini {
-    bottom: 8.6em;
-    transform: scale(0.8);
-  }
-  #hud[data-ctl='keys'] .half .pedal,
-  #hud[data-ctl='keys'] .half .mini {
-    transform: scale(0.7);
-    transform-origin: 50% 100%;
-  }
-  #hud[data-ctl='keys'] .half .mini {
-    bottom: 9em;
-  }
   .gr button:hover,
   .qk button:hover {
     background: var(--ink);

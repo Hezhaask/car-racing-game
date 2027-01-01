@@ -6,7 +6,7 @@ import { is3D } from './renderer-3d.js';
 import { resetCar } from './vehicle-controller.js';
 import { audio, sfx, vol } from './audio.js';
 import { spriteCache } from './cars.js';
-import { fullscreen, release, touch, wake } from './controls.js';
+import { away, fullscreen, release, touch, wake } from './controls.js';
 import { layout, layoutViews, nextCam } from './game-engine.js';
 import { G, KMH, MODES, SEG, demo, order, startRace } from './game-state.js';
 import { inputInfo } from './gamepad.js';
@@ -136,7 +136,7 @@ function buildHud() {
    <canvas class="map" width="150" height="150" aria-hidden="true"></canvas>
    <div class="spd"><b class="kmh"></b><small>کم/ک</small>${G.P ? '<span class="gear"></span><div class="met rpm"><i></i></div>' : ''}<div class="met nit"><i></i></div>${m === 'surv' ? '<div class="met ene"><i></i></div>' : dmgOn() ? '<div class="met dmg"><i></i></div>' : ''}</div>${wheel}
    ${isFinite(G.finish) ? '<div class="prog"></div>' : ''}
-   <button tabindex="-1" class="pedal brake" data-hold="${i}:brake"><i></i>وەستان</button><button tabindex="-1" class="pedal gas" data-hold="${i}:gas"><i></i>پێلێنان</button>
+   <button tabindex="-1" class="pedal brake" data-hold="${i}:brake">وەستان</button><button tabindex="-1" class="pedal gas" data-hold="${i}:gas">پێلێنان</button>
    <button tabindex="-1" class="arrow al" data-hold="${i}:l" aria-label="چەپ">${ic('left')}</button><button tabindex="-1" class="arrow ar" data-hold="${i}:r" aria-label="ڕاست">${ic('right')}</button>
    <button tabindex="-1" class="mini nb" data-hold="${i}:nitro" aria-label="نایترۆ">${ic('bolt')}</button>${S.kids && m !== 'drift' ? '' : `<button tabindex="-1" class="mini db" data-hold="${i}:drift" aria-label="خلیسکان">${ic('drift')}</button>`}</div>`;
     })
@@ -170,6 +170,7 @@ function buildHud() {
       c.fillRect(o[0] - 4, o[1] - 4, 8, 8);
     });
     return {
+      el: e,
       pos: q('.pos'),
       lap: q('.lap'),
       tim: q('.tim'),
@@ -203,6 +204,10 @@ function hud(now) {
   G.hum.forEach((c, i) => ui.hp[i]?.wg.setAttribute('transform', `rotate(${(c.s * 65).toFixed(1)})`));
   if (now - hudT < 100) return;
   hudT = now;
+  // دوگمەکان دەشاردرێنەوە کاتێک بە دەستک یان تەختەکلیل یاری دەکرێت
+  const gone = G.hum.map((c, i) => S.autohide && away[i]);
+  ui.hp.forEach((e, i) => e.el.classList.toggle('away', !!gone[i]));
+  $('hud').classList.toggle('allaway', gone.every(Boolean));
   const ord = order();
   G.hum.forEach((c, i) => {
     const e = ui.hp[i];
@@ -315,6 +320,7 @@ function applyLook() {
   const r = stage.style;
   r.setProperty('--gas', hex(S.gasC));
   r.setProperty('--brake', hex(S.brakeC));
+  r.setProperty('--bo', S.btnOp);
   stage.classList.toggle('hc', S.contrast);
   stage.classList.toggle('calm', S.reduce);
 }
@@ -476,7 +482,21 @@ stage.addEventListener('input', (e) => {
   if (o) o.textContent = rangeText(k, +v);
 });
 const rangeText = (k, v) =>
-  ['vol', 'qvol', 'music', 'sens', 'speed', 'text', 'ed.width', 'ed.curv', 'ed.hills', 'ed.obst', 'ed.items'].includes(k)
+  [
+    'vol',
+    'qvol',
+    'music',
+    'sens',
+    'speed',
+    'text',
+    'btnSize',
+    'btnOp',
+    'ed.width',
+    'ed.curv',
+    'ed.hills',
+    'ed.obst',
+    'ed.items',
+  ].includes(k)
     ? pct(v)
     : k === 'ed.len'
       ? ku(v * 2)
@@ -485,7 +505,7 @@ const rangeText = (k, v) =>
         : ku(v);
 stage.addEventListener('change', async (e) => {
   const t = e.target;
-  if (t.dataset.in === 'text') layout();
+  if (t.dataset.in === 'text' || t.dataset.in === 'btnSize') layout();
   if (/^col\d$/.test(t.dataset.in || '')) draw();
   if (t.id === 'xfile' && t.files[0]) $('xin').value = await t.files[0].text();
   if (t.id === 'pfile' && t.files[0]) {

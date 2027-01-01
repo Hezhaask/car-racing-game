@@ -522,6 +522,8 @@ function layout() {
   stage.classList.toggle('turned', turned);
   const u = clamp(Math.min(H / 375, W / 700), 0.86, 6) * 13.5 * S.text * (S.smart ? 1.12 : 1);
   stage.style.fontSize = u.toFixed(2) + 'px';
+  // دوگمەکان لە شاشەی گەورەدا لەگەڵ شاشەکە گەورە نابن؛ قەبارەی پەنجە هەر هەمان شتە
+  stage.style.setProperty('--bz', (clamp(Math.min(H / 375, W / 700), 0.86, 1.7) * 8.8 * S.btnSize).toFixed(2) + 'px');
   const q = GFX[gq()][1];
   dpr = Math.min(devicePixelRatio || 1, q);
   const lim = gq() === 'ultra' ? 8.3e6 : gq() === 'high' ? 3.7e6 : 2.1e6;

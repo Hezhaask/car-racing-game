@@ -3,7 +3,7 @@
  * دەستکی PlayStation، Xbox و USB: خوێندنەوە، نەخشەی دوگمە و لەرینەوە.
  */
 import { sfx } from './audio.js';
-import { edge, edges, gearReq, keys, navFocus, topLayer } from './controls.js';
+import { away, edge, edges, gearReq, keys, navFocus, topLayer } from './controls.js';
 import { nextCam } from './game-engine.js';
 import { G } from './game-state.js';
 import { pickMode } from './mobile-controls.js';
@@ -207,6 +207,7 @@ function pollPads() {
   const ps = pads();
   if (ps.length !== lastPads) {
     toast(ps.length > lastPads ? `دەستک پەیوەست بوو (${ku(ps.length)})` : 'دەستک پچڕا', 2200);
+    if (ps.length < lastPads) away.fill(false);
     lastPads = ps.length;
     if (['race', 'count'].includes(G.st)) pickMode();
     if (ui.scr === 'settings') draw();

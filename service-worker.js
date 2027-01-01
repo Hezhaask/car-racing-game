@@ -3,7 +3,7 @@
  * کارکردن بێ ئینتەرنێت: لە یەکەم کردنەوەدا هەموو فایلەکان پاشەکەوت دەکات.
  * هەر کاتێک فایلێک دەگۆڕیت، ژمارەی VERSION زیاد بکە.
  */
-const VERSION = 'car-racing-v5';
+const VERSION = 'car-racing-v6';
 const FILES = [
   './',
   'assets/audio/music-loop.mp3',

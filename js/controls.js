@@ -16,6 +16,7 @@ import { $, clamp, coarse, stage, ui } from './utils.js';
 
 const K = {};
 const touch = [{}, {}];
+const away = [false, false]; // ئەو یاریزانانەی بە دەستک یان تەختەکلیل یاری دەکەن: دوگمەکانیان دەشاردرێنەوە
 const gearReq = [0, 0]; // داواکاری گۆڕینی گێڕ لە شێوازی دەستیدا
 /*
  * هەندێک Smart Board ی ئەندرۆید دەستک وەک تەختەکلیل دەنێرێت، بێ e.code.
@@ -67,6 +68,7 @@ addEventListener('keydown', (e) => {
       if (code === 'KeyB') return setSurah(q.surah + 1);
     }
     K[code] = true;
+    if (code) away[twoUp() && /^Key[WASDQE]$|^(Shift|Control)Left$/.test(code) ? 1 : 0] = true;
     if (/Arrow|Space|Enter|Tab/.test(code) || keys.emu) e.preventDefault();
   } else if (G.st === 'pause' && (code === 'KeyP' || code === 'Escape')) return resume();
   else if (G.st === 'replay' && code === 'Escape') return endReplay();
@@ -171,6 +173,7 @@ function control(i) {
       k.steer = clamp(s * S.sens, -1, 1) * (S.invert ? -1 : 1);
       k.analog = true;
     }
+    if (['left', 'right', 'gas', 'brake', 'nitro', 'drift'].some((a) => most(a) > 0.3)) away[i] = true;
     k.gas = Math.max(k.gas, most('gas'));
     k.brake = Math.max(k.brake, most('brake'));
     k.nitro = k.nitro || most('nitro') > 0.4;
@@ -189,6 +192,16 @@ function release() {
   holds.clear();
 }
 const holds = new Map();
+// دەستدان لە شاشە دوگمەکان دەگەڕێنێتەوە
+addEventListener(
+  'pointerdown',
+  (e) => {
+    const b = e.target.closest?.('[data-hold]');
+    if (b) away[+b.dataset.hold[0]] = false;
+    else away.fill(false);
+  },
+  true,
+);
 $('hud').addEventListener('pointerdown', (e) => {
   const b = e.target.closest('[data-hold]');
   if (!b) return;
@@ -227,4 +240,4 @@ async function fullscreen(only) {
   } catch {}
 }
 
-export { gearReq, keys, topLayer, control, edge, edges, fullscreen, navFocus, release, touch, wake };
+export { away, gearReq, keys, topLayer, control, edge, edges, fullscreen, navFocus, release, touch, wake };

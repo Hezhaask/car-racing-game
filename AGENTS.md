@@ -83,6 +83,11 @@ There is no test suite in the repository. Check by hand at 800×360 (phone), 390
 
 **Units:** one segment is 200 units; km/h = `v * KMH`. Positive `x` and `s` mean right.
 
+**On-screen buttons**
+
+- Sized with `--bz` (set in `layout()` from `S.btnSize`, capped on large screens) and see-through with `--bo` (`S.btnOp`).
+- `away[i]` in `controls.js` is true while player `i` uses a gamepad or keyboard; `hud()` then hides that player's buttons if `S.autohide`. Any tap shows them again.
+
 **3D and 2D**
 
 - Rules, laps, AI and saves use track coordinates (`d`, `x`, `v`). The 3D layer converts: one segment is 2 m, `v * KV` is m/s.

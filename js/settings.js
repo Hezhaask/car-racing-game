@@ -99,6 +99,13 @@ const TAB = {
       range('sens', 'هەستیاری سوکان', S.sens, 0.5, 2, 0.1, pct) +
       range('dead', 'ناوچەی بێکاریگەر (پلە)', S.dead, 0, 10, 0.5) +
       tog('invert', 'پێچەوانەکردنی ئاراستەی سوکان') +
+      range('btnSize', 'قەبارەی دوگمەکانی سەر شاشە', S.btnSize, 0.7, 1.8, 0.1, pct) +
+      range('btnOp', 'دیاربوونی دوگمەکان', S.btnOp, 0.1, 1, 0.05, pct) +
+      tog(
+        'autohide',
+        'شاردنەوەی دوگمەکان لەگەڵ دەستک',
+        'کاتێک بە دەستک یان تەختەکلیل یاری دەکەیت. دەست لە شاشە بدە بۆ دەرکەوتنەوەیان',
+      ) +
       tog('touch', 'بەکارهێنانی تیرەکان لەجیاتی جۆڵاندن', 'ئۆتۆمۆبیلەکە خۆی پێدەنێت') +
       row(
         'تەختەکلیل',
@@ -187,7 +194,7 @@ const TAB = {
     row('کاتی ڕۆژ', opts('time', [['track', 'خۆی'], ...Object.entries(TIMES)], S.time)) +
     tog('dmg', 'زیانی پێکدادان', 'تەنها لە شێوازی پێشکەوتوو'),
   board: () =>
-    tog('smart', 'دۆخی Smart Board', 'نووسین و دوگمەی گەورەتر بۆ شاشەی ٥٥ بۆ ١٠٠ ئینچ') +
+    tog('smart', 'دۆخی Smart Board', 'نووسینی گەورەتر بۆ شاشەی ٥٥ بۆ ١٠٠ ئینچ') +
     row(
       'شاشەی دەستپێکی خێرا',
       btn('board', ic('full') + 'دەستپێکردن لەسەر Smart Board', 'go'),
@@ -215,6 +222,8 @@ function fixS() {
   S.laps = clamp(+S.laps || 2, 1, 5);
   S.text = clamp(+S.text || 1, 0.85, 1.3);
   S.speed = clamp(+S.speed || 0.85, 0.6, 1.2);
+  S.btnSize = clamp(+S.btnSize || 1, 0.7, 1.8);
+  S.btnOp = clamp(+S.btnOp || 0.35, 0.1, 1);
   S.cam = clamp(S.cam | 0, 0, 4);
   if (!['auto', 'easy', 'normal', 'sim'].includes(S.assist)) S.assist = 'auto';
   if (!Array.isArray(S.map) || S.map.length < 2 || S.mapV !== 3) S.map = [{}, {}]; // نەخشەی کۆن لەوانەیە هەڵە تۆمار کرابێت

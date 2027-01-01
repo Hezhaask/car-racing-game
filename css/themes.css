@@ -45,10 +45,11 @@
 .hc .tabs button {
   border: 0.14em solid #000;
 }
-.hc .pedal,
-.hc .arrow,
-.hc .mini {
-  border: 0.25em solid #fff;
+.hc .pedal::before,
+.hc .arrow::before,
+.hc .mini::before {
+  border-width: 4px;
+  opacity: 0.9;
 }
 .hc .row small {
   opacity: 1;
