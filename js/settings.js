@@ -5,7 +5,7 @@
 import { vol } from './audio.js';
 import { fullscreen } from './controls.js';
 import { CAM, GFX, layout } from './game-engine.js';
-import { ACTIONS, padAct, pads, padList } from './gamepad.js';
+import { ACTIONS, inputInfo, padAct, pads } from './gamepad.js';
 import { roll, tiltAt, tiltSteer } from './mobile-controls.js';
 import { LS, player, saveS } from './storage.js';
 import { TIMES, WEATHER } from './tracks.js';
@@ -90,6 +90,8 @@ const TAB = {
     const ps = pads();
     ui.after = () => {
       ui.tick = () => {
+        const inf = $('pinfo');
+        if (inf) inf.textContent = inputInfo();
         pads()
           .slice(0, 2)
           .forEach((p, i) => {
@@ -111,11 +113,7 @@ const TAB = {
     const nm = (b) => (b ? (b[0] === 'b' ? 'دوگمە ' + ku(b[1]) : 'ئەکس ' + ku(b[1]) + (b[2] > 0 ? '+' : '−')) : 'بنەڕەت');
     return (
       `<p>${ps.length ? '' : 'هیچ دەستکێک نەدۆزرایەوە. دەستکەکە بە USB یان Bluetooth ببەستەوە و یەک دوگمەی دابگرە.'}</p>` +
-      (padList().length
-        ? `<p><small>ئامێرە ناسراوەکان: ${padList()
-            .map((q) => `${esc(q.id.slice(0, 40))} [${esc(q.mapping)}] ${q.on ? '✓' : ''}`)
-            .join(' | ')}</small></p>`
-        : '') +
+      `<p dir="ltr"><small id="pinfo"></small></p>` +
       [0, 1]
         .map(
           (i) =>
@@ -183,7 +181,8 @@ function fixS() {
   S.text = clamp(+S.text || 1, 0.85, 1.3);
   S.speed = clamp(+S.speed || 0.85, 0.6, 1.2);
   S.cam = clamp(S.cam | 0, 0, 3);
-  if (!Array.isArray(S.map) || S.map.length < 2) S.map = [{}, {}];
+  if (!Array.isArray(S.map) || S.map.length < 2 || S.mapV !== 3) S.map = [{}, {}]; // نەخشەی کۆن لەوانەیە هەڵە تۆمار کرابێت
+  S.mapV = 3;
   S.vol = clamp(+S.vol, 0, 1);
   S.music = clamp(+S.music || 0, 0, 1);
 }

@@ -14,7 +14,35 @@ import { $, clamp, coarse, stage, ui } from './utils.js';
 
 const K = {};
 const touch = [{}, {}];
+/*
+ * هەندێک Smart Board ی ئەندرۆید دەستک وەک تەختەکلیل دەنێرێت، بێ e.code.
+ * لێرە هەموو جۆرەکان دەکرێن بە یەک ناو. لەو حاڵەتەدا ئۆتۆمۆبیلەکە خۆی پێدەنێت (keys.emu).
+ */
+const keys = { emu: false, last: '—' };
+const BY_KEY = {
+  ' ': 'Space',
+  Spacebar: 'Space',
+  Up: 'ArrowUp',
+  Down: 'ArrowDown',
+  Left: 'ArrowLeft',
+  Right: 'ArrowRight',
+  Select: 'Enter',
+  Accept: 'Enter',
+  GoBack: 'Escape',
+  BrowserBack: 'Escape',
+};
+const BY_NUM = { 13: 'Enter', 27: 'Escape', 32: 'Space', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' };
+const codeOf = (e) =>
+  e.code && e.code !== 'Unidentified'
+    ? e.code
+    : BY_KEY[e.key] || (/^(Arrow\w+|Enter|Escape)$/.test(e.key) ? e.key : BY_NUM[e.keyCode] || e.key || '');
+function noteKey(e) {
+  if (!e.code || e.code === 'Unidentified') keys.emu = true;
+  keys.last = `${e.key}/${e.code || '∅'}/${e.keyCode}`;
+}
 addEventListener('keydown', (e) => {
+  const code = codeOf(e);
+  noteKey(e);
   if (ui.bind) {
     ui.bind = null;
     draw();
@@ -27,23 +55,24 @@ addEventListener('keydown', (e) => {
   const race = ['race', 'count'].includes(G.st);
   if (race) {
     if (!e.repeat) {
-      if (e.code === 'KeyP' || e.code === 'Escape') return pause();
-      if (e.code === 'KeyR') return restart();
-      if (e.code === 'KeyV') return nextCam();
+      if (code === 'KeyP' || code === 'Escape') return pause();
+      if (code === 'KeyR') return restart();
+      if (code === 'KeyV') return nextCam();
     }
-    K[e.code] = true;
-    if (/Arrow|Space/.test(e.code) || e.code === 'Tab') e.preventDefault();
-  } else if (G.st === 'pause' && (e.code === 'KeyP' || e.code === 'Escape')) return resume();
-  else if (G.st === 'replay' && e.code === 'Escape') return endReplay();
-  else if (e.code === 'Escape' && ui.stack.length) return back();
-  else if (/^Arrow/.test(e.code) && !(e.target.type === 'range')) {
+    K[code] = true;
+    if (/Arrow|Space|Enter|Tab/.test(code) || keys.emu) e.preventDefault();
+  } else if (G.st === 'pause' && (code === 'KeyP' || code === 'Escape')) return resume();
+  else if (G.st === 'replay' && code === 'Escape') return endReplay();
+  else if (code === 'Escape' && ui.stack.length) return back();
+  else if (/^Arrow/.test(code) && !(e.target.type === 'range')) {
     e.preventDefault();
-    navFocus({ ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.code]);
+    navFocus({ ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[code]);
   }
-  if (e.code === 'KeyF' && !e.repeat) fullscreen();
+  if (code === 'KeyF' && !e.repeat) fullscreen();
 });
 addEventListener('keyup', (e) => {
-  K[e.code] = false;
+  K[codeOf(e)] = false;
+  if (['race', 'count'].includes(G.st) && /Enter|Space/.test(codeOf(e))) e.preventDefault(); // دوگمەی سەر شاشە دانەگیرێت
 });
 const edges = {};
 const edge = (key, on) => {
@@ -115,6 +144,8 @@ function control(i) {
       k.drift = any('KeyE', 'ControlLeft');
     }
   }
+  if (!two && any('Enter')) k.gas = 1;
+  if (keys.emu && !two && !k.brake) k.gas = 1;
   if (t.gas) k.gas = 1;
   if (t.brake) k.brake = 1;
   k.nitro = k.nitro || !!t.nitro;
@@ -186,4 +217,4 @@ async function fullscreen(only) {
   } catch {}
 }
 
-export { topLayer, control, edge, edges, fullscreen, navFocus, release, touch, wake };
+export { keys, topLayer, control, edge, edges, fullscreen, navFocus, release, touch, wake };

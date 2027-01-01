@@ -7,6 +7,7 @@ import { spriteCache } from './cars.js';
 import { fullscreen, release, touch, wake } from './controls.js';
 import { layout, layoutViews, nextCam } from './game-engine.js';
 import { G, KMH, MODES, SEG, demo, order, startRace } from './game-state.js';
+import { inputInfo } from './gamepad.js';
 import { edit } from './garage.js';
 import { tiltAt, mode, needAsk, pickMode, startTilt } from './mobile-controls.js';
 import { twoUp } from './multiplayer.js';
@@ -14,7 +15,28 @@ import { dmgOn } from './physics.js';
 import { DEF, S } from './settings.js';
 import { D, IDB, PH, player, saveD, saveS } from './storage.js';
 import { ENVS, TIMES, WEATHER, randomTrack, trackOf } from './tracks.js';
-import { $, A, CNAME, COLORS, E, SCR, clamp, coarse, esc, fields, fmt, hex, ku, mk, mod, pct, pick, stage, ui } from './utils.js';
+import {
+  $,
+  A,
+  CNAME,
+  COLORS,
+  E,
+  SCR,
+  VERSION,
+  clamp,
+  coarse,
+  esc,
+  fields,
+  fmt,
+  hex,
+  ku,
+  mk,
+  mod,
+  pct,
+  pick,
+  stage,
+  ui,
+} from './utils.js';
 
 const avSvg = (i, bg) => {
   const A = [
@@ -110,12 +132,12 @@ function buildHud() {
    <canvas class="map" width="150" height="150" aria-hidden="true"></canvas>
    <div class="spd"><b class="kmh"></b><small>کم/ک</small><div class="met nit"><i></i></div>${m === 'surv' ? '<div class="met ene"><i></i></div>' : dmgOn() ? '<div class="met dmg"><i></i></div>' : ''}</div>${wheel}
    ${isFinite(G.finish) ? '<div class="prog"></div>' : ''}
-   <button class="pedal brake" data-hold="${i}:brake"><i></i>وەستان</button><button class="pedal gas" data-hold="${i}:gas"><i></i>پێلێنان</button>
-   <button class="arrow al" data-hold="${i}:l" aria-label="چەپ">${ic('left')}</button><button class="arrow ar" data-hold="${i}:r" aria-label="ڕاست">${ic('right')}</button>
-   <button class="mini nb" data-hold="${i}:nitro" aria-label="نایترۆ">${ic('bolt')}</button>${S.kids && m !== 'drift' ? '' : `<button class="mini db" data-hold="${i}:drift" aria-label="خلیسکان">${ic('drift')}</button>`}</div>`;
+   <button tabindex="-1" class="pedal brake" data-hold="${i}:brake"><i></i>وەستان</button><button tabindex="-1" class="pedal gas" data-hold="${i}:gas"><i></i>پێلێنان</button>
+   <button tabindex="-1" class="arrow al" data-hold="${i}:l" aria-label="چەپ">${ic('left')}</button><button tabindex="-1" class="arrow ar" data-hold="${i}:r" aria-label="ڕاست">${ic('right')}</button>
+   <button tabindex="-1" class="mini nb" data-hold="${i}:nitro" aria-label="نایترۆ">${ic('bolt')}</button>${S.kids && m !== 'drift' ? '' : `<button tabindex="-1" class="mini db" data-hold="${i}:drift" aria-label="خلیسکان">${ic('drift')}</button>`}</div>`;
     })
     .join('');
-  s += `<div class="sys ${two ? 'mid' : ''}">${two ? '' : `<button class="sq" data-act="cam" aria-label="کامێرا">${ic('cam')}</button><button class="sq" data-act="mute" aria-label="دەنگ">${ic(S.muted ? 'mute' : 'sound')}</button>`}<button class="sq" data-act="pause" aria-label="ڕاگرتن">${ic('pause')}</button></div>`;
+  s += `<div class="sys ${two ? 'mid' : ''}">${two ? '' : `<button class="sq" tabindex="-1" data-act="cam" aria-label="کامێرا">${ic('cam')}</button><button class="sq" tabindex="-1" data-act="mute" aria-label="دەنگ">${ic(S.muted ? 'mute' : 'sound')}</button>`}<button class="sq" tabindex="-1" data-act="pause" aria-label="ڕاگرتن">${ic('pause')}</button></div>`;
   $('hud').innerHTML = s;
   $('hud').className = two ? 'two' : '';
   ui.hp = [...$('hud').querySelectorAll('.ph')].map((e, i) => {
@@ -203,7 +225,17 @@ function hud(now) {
       E(m, p[0] * 1.5, p[1] * 1.5, q === c ? 8 : 6, 0, hex(q.look.col));
     }
   });
-  if (G.st === 'race') pickMode();
+  if (G.st === 'race') {
+    pickMode();
+    // ٦ چرکە نەجووڵاوە: پیشانی بدە چی لە دەستکەکەوە دەگات
+    const stuck = G.hum.every((c) => c.v < 300 && !c.done);
+    if (!stuck) ui.stuckAt = 0;
+    else if (!ui.stuckAt) ui.stuckAt = now;
+    else if (now - ui.stuckAt > 6000) {
+      ui.stuckAt = now;
+      toast(inputInfo(), 5500);
+    }
+  }
 }
 const sel = { mode: 'single', track: 'meadow' };
 const btn = (act, txt, cls = '', arg = '') =>
@@ -278,7 +310,7 @@ const homeKids = () => `<h1>پێشبڕکێی ئۆتۆمۆبیل</h1>
  <div class="sw" role="group" aria-label="ڕەنگی ئۆتۆمۆبیل">${COLORS.map((c, i) => `<button style="--c:${c}" data-act="color" data-arg="${i}" aria-label="${CNAME[i]}" aria-pressed="${player(0).color === c}"></button>`).join('')}</div>
  <div class="tr">${['meadow', 'beach', 'snow'].map((id, i) => `<button data-act="ktrack" data-arg="${id}" aria-pressed="${D.track === id}"><i style="background:linear-gradient(${['#3fb4ee', '#ff9a56', '#141b52'][i]} 58%,${ENVS[id].g[1]} 58%)"></i>${ENVS[id].name}<small>${['ئاسان', 'ناوەند', 'خێرا'][i]}</small></button>`).join('')}</div>
  ${btn('quick', 'دەستپێبکە', 'go')}
- <div class="qk">${btn('mode', ic('users') + 'دوو یاریزان', '', 'two')}${btn('go', ic('road') + 'ڕێگاکان', '', 'tracks')}${btn('go', ic('car') + 'گەراج', '', 'garage')}${btn('kidsoff', ic('gear') + 'زیاتر')}</div>`;
+ <div class="qk">${btn('mode', ic('users') + 'دوو یاریزان', '', 'two')}${btn('go', ic('road') + 'ڕێگاکان', '', 'tracks')}${btn('go', ic('car') + 'گەراج', '', 'garage')}${btn('kidsoff', ic('gear') + 'زیاتر')}</div><small>وەشانی ${ku(VERSION)}</small>`;
 const homeFull = () => {
   const p = player(0);
   return `<div class="hd"><button class="me" data-act="go" data-arg="players">${avatar(p)}<span>${esc(p.name)}<small>${ic('coin')}${ku(p.coins)} دراو</small></span></button><h1>پێشبڕکێی ئۆتۆمۆبیل</h1></div>

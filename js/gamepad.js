@@ -3,14 +3,14 @@
  * دەستکی PlayStation، Xbox و USB: خوێندنەوە، نەخشەی دوگمە و لەرینەوە.
  */
 import { sfx } from './audio.js';
-import { edge, edges, navFocus, topLayer } from './controls.js';
+import { edge, edges, keys, navFocus, topLayer } from './controls.js';
 import { nextCam } from './game-engine.js';
 import { G } from './game-state.js';
 import { pickMode } from './mobile-controls.js';
 import { S } from './settings.js';
 import { saveS } from './storage.js';
 import { back, draw, pause, resume, toast } from './ui.js';
-import { $, A, ku, stage, ui } from './utils.js';
+import { $, A, VERSION, ku, stage, ui } from './utils.js';
 
 const ACTIONS = {
   left: 'چەپ',
@@ -115,8 +115,15 @@ function scanPads() {
     const k = keyOf(p),
       sig = p.buttons.map((b) => (b.pressed ? 1 : 0)).join('');
     let e = known.get(k);
-    if (!e) known.set(k, (e = { sig, last: -1e9, on: 0, twin: null, checked: true }));
-    else if (e.sig !== sig) {
+    // ئەنالۆگیش دەستکەکە چالاک دەکات، بەڵام نەک تەچ یان هەستەوەری جووڵە
+    const moved =
+      e &&
+      !e.on &&
+      p.buttons.length > 3 &&
+      !/touch|motion|accel|gyro/i.test(p.id) &&
+      [0, 1].some((a) => Math.abs((p.axes[a] || 0) - (e.axes[a] || 0)) > 0.6);
+    if (!e) known.set(k, (e = { sig, last: -1e9, on: 0, twin: null, checked: true, axes: [...p.axes] }));
+    else if (e.sig !== sig || moved) {
       e.sig = sig;
       e.last = now;
       e.checked = false;
@@ -140,7 +147,25 @@ const activePads = () =>
     .filter((p) => known.get(keyOf(p))?.on)
     .sort((a, b) => known.get(keyOf(a)).on - known.get(keyOf(b)).on);
 const pads = () => activePads().filter((p) => !known.get(keyOf(p)).twin);
-const padList = () => rawPads().map((p) => ({ id: p.id, mapping: p.mapping || '—', on: !!known.get(keyOf(p))?.on }));
+// کورتەی هەموو داخڵکردنەکان، بۆ دۆزینەوەی کێشە
+const inputInfo = () =>
+  [
+    'v' + VERSION,
+    ...rawPads().map(
+      (p) =>
+        `${p.index}:${known.get(keyOf(p))?.on ? 'on' : 'off'} ${p.mapping || 'raw'} ${p.id.slice(0, 22)} b[${p.buttons
+          .map((b, j) => (b.pressed ? j : ''))
+          .filter((v) => v !== '')
+          .join()}] a[${p.axes
+          .slice(0, 4)
+          .map((v) => v.toFixed(1))
+          .join()}]`,
+    ),
+    rawPads().length ? '' : 'no-gamepad',
+    'key ' + keys.last,
+  ]
+    .filter(Boolean)
+    .join(' | ');
 
 const bindVal = (p, b) => {
   if (b[0] === 'b') return p.buttons[b[1]]?.value || +(p.buttons[b[1]]?.pressed || 0);
@@ -153,10 +178,16 @@ const bindVal = (p, b) => {
   const v = (p.axes[b[1]] || 0) * b[2];
   return v < 0.14 ? 0 : (v - 0.14) / 0.86;
 };
-const padMap = (p, i) => ({
-  ...(p.mapping === 'standard' ? STD : isRawPS(p) ? RAW_PS : OLD),
-  ...Object.fromEntries(Object.entries(S.map[i] || {}).map(([k, b]) => [k, [b]])),
-});
+const sameBind = (a, b) => a.join() === b.join();
+const padMap = (p, i) => {
+  const base = p.mapping === 'standard' ? STD : isRawPS(p) ? RAW_PS : OLD,
+    mine = S.map[i] || {},
+    used = Object.values(mine),
+    out = {};
+  // دوگمەی هەڵبژێردراو یەکەمە؛ بنەڕەتەکانیش دەمێننەوە، مەگەر بۆ کارێکی تر دانرابن
+  for (const k in base) out[k] = [...(mine[k] ? [mine[k]] : []), ...base[k].filter((b) => !used.some((u) => sameBind(u, b)))];
+  return out;
+};
 const padAct = (p, i, a) => Math.max(0, ...padMap(p, i)[a].map((b) => bindVal(p, b)));
 let lastPads = 0;
 function pollPads() {
@@ -170,12 +201,14 @@ function pollPads() {
   }
   if (ui.bind) {
     for (const p of ps) {
+      const base = (ui.bind.axes ??= {});
+      const rest = (base[p.index] ??= [...p.axes]);
       const b = p.buttons.findIndex((q) => q.pressed);
       if (b >= 0 && performance.now() > ui.bind.at) {
         S.map[ui.bind.i][ui.bind.a] = ['b', b];
         return bound();
       }
-      const a = p.axes.findIndex((q) => Math.abs(q) > 0.7 && Math.abs(q) < 1.1);
+      const a = p.axes.findIndex((q, n) => Math.abs(q) > 0.7 && Math.abs(q) < 1.1 && Math.abs(q - rest[n]) > 0.5);
       if (a >= 0 && performance.now() > ui.bind.at) {
         S.map[ui.bind.i][ui.bind.a] = ['a', a, Math.sign(p.axes[a])];
         return bound();
@@ -249,4 +282,4 @@ Object.assign(A, {
   },
 });
 
-export { activePads, padList, ACTIONS, buzz, padAct, padMap, pads, pollPads };
+export { inputInfo, activePads, ACTIONS, buzz, padAct, padMap, pads, pollPads };

@@ -3,7 +3,7 @@
  * کارکردن بێ ئینتەرنێت: لە یەکەم کردنەوەدا هەموو فایلەکان پاشەکەوت دەکات.
  * هەر کاتێک فایلێک دەگۆڕیت، ژمارەی VERSION زیاد بکە.
  */
-const VERSION = 'car-racing-v2';
+const VERSION = 'car-racing-v3';
 const FILES = [
   './',
   'assets/audio/music-loop.mp3',
@@ -68,19 +68,22 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// سەرەتا ئینتەرنێت (بۆ ئەوەی هەمیشە نوێترین وەشان بێت)، پاشان وەشانی پاشەکەوتکراو
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(
     caches.open(VERSION).then(async (c) => {
-      const hit = await c.match(e.request, { ignoreSearch: true });
-      if (hit) return hit;
-      try {
-        return await fetch(e.request);
-      } catch (err) {
-        if (e.request.mode === 'navigate') return c.match('index.html');
-        throw err;
-      }
+      const hit =
+        (await c.match(e.request, { ignoreSearch: true })) || (e.request.mode === 'navigate' && (await c.match('index.html')));
+      if (url.pathname.includes('/assets/') && hit) return hit;
+      const net = fetch(e.request.url, { cache: 'no-cache' }).then((r) => {
+        if (r.ok) c.put(e.request.url, r.clone());
+        return r;
+      });
+      if (!hit) return net;
+      const slow = new Promise((r) => setTimeout(() => r(hit), 4000));
+      return Promise.race([net.catch(() => hit), slow]);
     }),
   );
 });
